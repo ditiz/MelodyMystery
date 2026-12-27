@@ -1,21 +1,14 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import ListItem from "@/components/custom/list-item";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import dataPlaylistPresets from "@/data/playlists.json";
-import { PLAYLIST_HISTORY } from "@/lib/constants";
+import { addToHistory } from "@/lib/playlist-history";
 import type { PlaylistPreset } from "@/types/Playlist";
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 
 const PlaylistPresets = () => {
 	const playlistPresets: PlaylistPreset[] = dataPlaylistPresets.slice(0, 4);
-
-	const addToHistory = (playlist: PlaylistPreset) => {
-		localStorage.setItem(
-			PLAYLIST_HISTORY,
-			`${localStorage.getItem(PLAYLIST_HISTORY) ?? ""};${playlist.name}:${playlist.id}`,
-		);
-	};
 
 	return (
 		<Card className="dark:bg-slate-900 bg-white">
@@ -38,14 +31,15 @@ const PlaylistPresets = () => {
 					))}
 				</ul>
 
-				<Link href={"/playlist-presets"}>
-					<Button
-						className="w-full flex gap-2 dark:hover:bg-slate-600 hover:bg-slate-200"
-						variant={"secondary"}
-					>
+				<Button
+					asChild
+					className="w-full flex gap-2 dark:hover:bg-slate-600 hover:bg-slate-200"
+					variant={"secondary"}
+				>
+					<Link href="/playlist-presets">
 						Explore more <ArrowRight className="size-4" />
-					</Button>
-				</Link>
+					</Link>
+				</Button>
 			</CardContent>
 		</Card>
 	);

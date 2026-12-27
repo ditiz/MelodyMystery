@@ -1,11 +1,13 @@
-import MusicElement from "@/features/music-quizz/music-quizz";
+import MusicQuizz from "@/features/music-quizz/music-quizz";
 
-export default function Quizz() {
+export default async function Quizz({
+	params,
+}: PageProps<"/quizz/[playlistId]">) {
+	const { playlistId } = await params;
+
 	return (
-		<>
-			<main className="flex min-h-screen flex-col items-center justify-between p-2 lg:p-24">
-				<MusicElement />
-			</main>
-		</>
+		<div className="flex min-h-screen flex-col items-center justify-between p-2 lg:p-24">
+			<MusicQuizz key={playlistId} playlistId={playlistId} />
+		</div>
 	);
 }

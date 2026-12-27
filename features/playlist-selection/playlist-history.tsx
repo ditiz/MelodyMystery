@@ -1,30 +1,26 @@
 "use client";
 
+import { X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import ListItem from "@/components/custom/list-item";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import usePlaylistHistory from "@/hooks/usePlaylistHistory";
-import { deleteFromHistory } from "@/lib/utils";
-import { X } from "lucide-react";
-import Link from "next/link";
+import {
+	deleteFromHistory,
+	getHistory,
+	type HistoryEntry,
+} from "@/lib/playlist-history";
 
 const PlaylistHistory = () => {
-	const [playlists, setPlaylists] = usePlaylistHistory();
+	const [playlists, setPlaylists] = useState<HistoryEntry[]>([]);
+
+	// localStorage does not exist while rendering on the server
+	useEffect(() => setPlaylists(getHistory()), []);
 
 	if (!playlists.length) {
 		return null;
 	}
-
-	const playlistsNameAndId: string[][] = playlists
-		.toReversed()
-		.map((playlistId) => {
-			return playlistId.split(":");
-		});
-
-	const handleButtonClick = (playlistId: string) => {
-		const newPlaylists = deleteFromHistory(playlistId);
-		setPlaylists(newPlaylists);
-	};
 
 	return (
 		<Card className="dark:bg-slate-900 bg-white">
@@ -34,21 +30,18 @@ const PlaylistHistory = () => {
 
 			<CardContent>
 				<ul className="flex flex-col gap-4">
-					{playlistsNameAndId.map(([playlistName, playlistId]) => (
-						<ListItem key={playlistId}>
-							<Link
-								href={`/quizz/${playlistId}`}
-								className="w-10/12 break-words"
-							>
-								{playlistName}
+					{playlists.toReversed().map(({ id, name }) => (
+						<ListItem key={id}>
+							<Link href={`/quizz/${id}`} className="w-10/12 break-words">
+								{name}
 							</Link>
 							<Button
-								variant={"ghost"}
-								size={"icon"}
-								className=""
-								onClick={() => handleButtonClick(playlistId)}
+								variant="ghost"
+								size="icon"
+								aria-label={`Remove ${name} from history`}
+								onClick={() => setPlaylists(deleteFromHistory(id))}
 							>
-								{<X />}
+								<X />
 							</Button>
 						</ListItem>
 					))}

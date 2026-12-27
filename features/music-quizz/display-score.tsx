@@ -1,10 +1,13 @@
-import { currentRoundAtom, nbRoundAtom, scoreAtom } from "@/state/music-quizz";
-import { useAtom } from "jotai";
+import { useAtomValue } from "jotai";
+import { scoreAtom } from "@/state/music-quizz";
 
-const DisplayScore = () => {
-	const [score] = useAtom(scoreAtom);
-	const [nbRound] = useAtom(nbRoundAtom);
-	const [currentRound] = useAtom(currentRoundAtom);
+interface DisplayScoreProps {
+	round: number;
+	nbRound: number;
+}
+
+const DisplayScore = ({ round, nbRound }: DisplayScoreProps) => {
+	const score = useAtomValue(scoreAtom);
 
 	return (
 		<article className="flex gap-6 text-muted-foreground font-semibold lg:text-lg">
@@ -15,7 +18,7 @@ const DisplayScore = () => {
 			<section className="flex gap-2">
 				<span>Round:</span>
 				<span>
-					{currentRound} / {nbRound}
+					{round} / {nbRound}
 				</span>
 			</section>
 		</article>

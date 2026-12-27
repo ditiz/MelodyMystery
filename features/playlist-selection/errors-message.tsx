@@ -1,8 +1,8 @@
+import { useAtom } from "jotai";
+import { AlertCircle, X } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { errorsAtom } from "@/state/music-quizz";
-import { useAtom } from "jotai";
-import { AlertCircle, X } from "lucide-react";
 
 const ErrorMessages = () => {
 	const [errors, setErrors] = useAtom(errorsAtom);

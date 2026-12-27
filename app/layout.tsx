@@ -1,9 +1,9 @@
-import { ThemeProvider } from "@/components/theme-provider";
-import { ModeToggle } from "@/components/ui/mode-toggle";
 import type { Metadata } from "next";
 import { Lexend, Lexend_Exa } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import { ThemeProvider } from "@/components/theme-provider";
+import { ModeToggle } from "@/components/ui/mode-toggle";
 import "./globals.css";
 
 const lexend = Lexend({ subsets: ["latin"] });
@@ -21,8 +21,8 @@ export default function RootLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<html lang="en">
-			<body className={`${lexend.className} w-scren min-h-screen`}>
+		<html lang="en" suppressHydrationWarning>
+			<body className={`${lexend.className} min-h-screen`}>
 				<ThemeProvider
 					attribute="class"
 					defaultTheme="system"
@@ -39,7 +39,12 @@ export default function RootLayout({
 								<ul className="w-full flex items-center justify-around p-2">
 									<li>
 										<Link href={"/"} className="flex gap-2">
-											<Image src="logo.svg" alt="logo" width={25} height={25} />
+											<Image
+												src="/logo.svg"
+												alt="logo"
+												width={25}
+												height={25}
+											/>
 											<h1 className={`${lexendExa.className}`}>
 												Melody Mystery
 											</h1>

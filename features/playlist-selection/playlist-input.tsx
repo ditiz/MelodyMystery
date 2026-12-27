@@ -1,5 +1,8 @@
 "use client";
 
+import { useSetAtom } from "jotai";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -8,60 +11,34 @@ import {
 	CardHeader,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { PLAYLIST_HISTORY } from "@/lib/constants";
-import { cleanYoutubeVideoUrl } from "@/lib/utils";
+import { addToHistory } from "@/lib/playlist-history";
+import { parsePlaylistId } from "@/lib/youtube-url";
 import { errorsAtom } from "@/state/music-quizz";
-import { useAtom } from "jotai";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import LabelInputPlaylistId from "./label-input-playlist-id";
 
 const PlaylistInput = () => {
-	const [, setErrors] = useAtom(errorsAtom);
+	const setErrors = useSetAtom(errorsAtom);
 
-	const [playlistId, setPlaylistId] = useState("");
+	const [playlistUrl, setPlaylistUrl] = useState("");
 	const [playlistName, setPlaylistName] = useState("");
 
 	const router = useRouter();
 
 	const handleStart = () => {
-		let cleanedPlaylistId = playlistId.trim();
-		let cleanedPlaylistName = playlistName.trim();
+		const id = parsePlaylistId(playlistUrl);
 
-		// clean url
-		if (cleanedPlaylistId.includes("https://www.youtube.com/playlist")) {
-			cleanedPlaylistId = cleanedPlaylistId.replace(
-				"https://www.youtube.com/playlist?list=",
-				"",
-			);
-		} else if (cleanedPlaylistId.startsWith("https://www.youtube.com/watch")) {
-			cleanedPlaylistId =
-				// biome-ignore lint/style/noNonNullAssertion: new rule
-				cleanYoutubeVideoUrl(cleanedPlaylistId)! ?? cleanedPlaylistId;
-		}
-
-		// handle error
-		if (!cleanedPlaylistId) {
-			setErrors((e) => [
-				...e,
+		if (!id) {
+			setErrors([
 				{
 					type: "destructive",
-					message: "You have to give a youtube playlist identifier",
+					message: "You have to give a YouTube playlist link or identifier",
 				},
 			]);
 			return;
 		}
 
-		if (!cleanedPlaylistName) {
-			cleanedPlaylistName = "Custom Playlist";
-		}
-
-		localStorage.setItem(
-			PLAYLIST_HISTORY,
-			`${localStorage.getItem(PLAYLIST_HISTORY) ?? ""};${cleanedPlaylistName}:${cleanedPlaylistId}`,
-		);
-
-		router.push(`/quizz/${cleanedPlaylistId}`);
+		addToHistory({ id, name: playlistName.trim() || "Custom Playlist" });
+		router.push(`/quizz/${id}`);
 	};
 
 	return (
@@ -75,7 +52,7 @@ const PlaylistInput = () => {
 						<LabelInputPlaylistId />
 						<Input
 							id="playlist-id"
-							onChange={(e) => setPlaylistId(e.target.value)}
+							onChange={(e) => setPlaylistUrl(e.target.value)}
 						/>
 					</section>
 					<section>

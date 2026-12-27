@@ -1,9 +1,9 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import dataPlaylistPresets from "@/data/playlists.json";
 import PlaylistPresetItem from "@/features/playlist-presets/playlist-preset-item";
 import { getGradient } from "@/lib/utils";
 import type { PlaylistPreset } from "@/types/Playlist";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 
 export default function PlaylistPresets() {
 	const playlistPresetsItems: PlaylistPreset[] = dataPlaylistPresets;

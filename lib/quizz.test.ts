@@ -1,0 +1,73 @@
+import { describe, expect, test } from "bun:test";
+import {
+	buildChoices,
+	hasEnoughLeft,
+	pickStart,
+	scoreFor,
+	shuffle,
+} from "./quizz";
+
+const ids = ["a", "b", "c", "d", "e", "f"];
+const titleOf = async (id: string) => `Song ${id}`;
+const repeat = (fn: () => void) => {
+	for (let i = 0; i < 300; i++) fn();
+};
+
+test("shuffle keeps every item and leaves the input alone", () => {
+	const input = [...ids];
+	expect(shuffle(input).toSorted()).toEqual(ids);
+	expect(input).toEqual(ids);
+});
+
+describe("pickStart", () => {
+	test("skips the intro of a normal song", () => {
+		repeat(() => {
+			const start = pickStart(240);
+			expect(start).toBeGreaterThanOrEqual(45);
+			expect(start).toBeLessThanOrEqual(90);
+		});
+	});
+
+	test("always leaves 30s of a 90s anime opening", () => {
+		repeat(() => expect(hasEnoughLeft(pickStart(90), 90)).toBe(true));
+	});
+
+	test("starts at zero when the video is shorter than a clip", () => {
+		expect(pickStart(20)).toBe(0);
+	});
+});
+
+test("scoreFor loses one point per second and never goes negative", () => {
+	expect(scoreFor(0)).toBe(100);
+	expect(scoreFor(12_000)).toBe(88);
+	expect(scoreFor(500_000)).toBe(0);
+});
+
+describe("buildChoices", () => {
+	test("returns four different songs including the answer", async () => {
+		const choices = await buildChoices("a", ids, titleOf);
+		expect(choices).toHaveLength(4);
+		expect(new Set(choices?.map((c) => c.id)).size).toBe(4);
+		expect(choices).toContainEqual({ id: "a", title: "Song a" });
+	});
+
+	test("passes over songs without a title", async () => {
+		const choices = await buildChoices("a", ids, async (id) =>
+			id === "b" || id === "c" ? null : `Song ${id}`,
+		);
+		expect(choices?.map((c) => c.id).toSorted()).toEqual(["a", "d", "e", "f"]);
+	});
+
+	test("never shows the same title twice", async () => {
+		const choices = await buildChoices("a", ids, async (id) =>
+			id === "b" ? "Song a" : `Song ${id}`,
+		);
+		expect(new Set(choices?.map((c) => c.title)).size).toBe(4);
+		expect(choices?.some((c) => c.id === "b")).toBe(false);
+	});
+
+	test("gives up when the playlist is too small or the answer has no title", async () => {
+		expect(await buildChoices("a", ["a", "b", "c"], titleOf)).toBeNull();
+		expect(await buildChoices("a", ids, async () => null)).toBeNull();
+	});
+});
