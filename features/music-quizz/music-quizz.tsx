@@ -5,6 +5,7 @@ import Loader from "@/components/ui/Loader";
 import { DEFAULT_VOLUME, useQuizz } from "@/hooks/useQuizz";
 import type { MusicSource } from "@/lib/music-source";
 import Choices from "./choices";
+import DeezerCredit from "./deezer-credit";
 import DisplayScore from "./display-score";
 import Result from "./result";
 import VolumeControl from "./volume-control";
@@ -54,16 +55,7 @@ const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 			{phase === "ready" ? <Button onClick={quizz.start}>Start</Button> : null}
 			{phase === "answered" ? <Button onClick={quizz.next}>Next</Button> : null}
 
-			{source === "deezer" ? (
-				<a
-					href="https://www.deezer.com"
-					target="_blank"
-					rel="noopener"
-					className="text-sm text-muted-foreground hover:underline"
-				>
-					Music previews by Deezer
-				</a>
-			) : null}
+			{source === "deezer" ? <DeezerCredit /> : null}
 
 			{/* The title and the video would give the answer away */}
 			<div ref={quizz.containerRef} className="hidden" />
