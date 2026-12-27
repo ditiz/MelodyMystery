@@ -8,7 +8,7 @@ Live at [melody-mystery.vercel.app](https://melody-mystery.vercel.app).
 
 ## Development
 
-Needs [Bun](https://bun.com) and Node.js 22.12 or later. There is no API key or
+Needs [Bun](https://bun.com) and Node.js 24. There is no API key or
 environment variable to set.
 
 ```bash

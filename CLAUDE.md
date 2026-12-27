@@ -25,7 +25,7 @@ bun test lib/quizz.test.ts                 # one file
 bun test lib/quizz.test.ts -t "pickStart"  # one test or group
 ```
 
-Lefthook runs Biome and the tests before each commit. Next itself runs on Node (22.12 or later): `bun --bun next build` crashes with Bun 1.3.10.
+Lefthook runs Biome and the tests before each commit. Next itself runs on Node 24, set by `engines` in `package.json`, which overrides the older version in the Vercel project settings. `bun --bun next build` crashes with Bun 1.3.10.
 
 ## Architecture
 
