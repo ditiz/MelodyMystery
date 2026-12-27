@@ -2,20 +2,25 @@
 
 import Link from "next/link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { type MusicSource, playlistPath } from "@/lib/music-source";
 import { addToHistory } from "@/lib/playlist-history";
 import type { PlaylistPreset } from "@/types/Playlist";
 
 const PlaylistPresetItem = ({
+	source,
 	playlist,
 	borderColor,
 }: {
+	source: MusicSource;
 	playlist: PlaylistPreset;
 	borderColor: string;
 }) => {
 	return (
 		<Link
-			href={`/quizz/${playlist.id}`}
-			onClick={() => addToHistory(playlist)}
+			href={playlistPath({ source, id: playlist.id })}
+			onClick={() =>
+				addToHistory({ source, id: playlist.id, name: playlist.name })
+			}
 			className={`h-full ${playlist.size ? "row-span-2" : ""}`}
 		>
 			<article

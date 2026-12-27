@@ -1,0 +1,81 @@
+import type { DeezerSong } from "./deezer-api";
+import {
+	PlaybackError,
+	type PlaybackFailure,
+	type SongPlayer,
+} from "./song-player";
+
+/** Preview links stop working after 15 minutes, a game can last longer. */
+const REFRESH_AFTER = 10 * 60_000;
+const PLAY_TIMEOUT = 10_000;
+
+/** Plays Deezer's 30 seconds previews in a plain audio element. */
+export async function createDeezerPlayer(): Promise<SongPlayer> {
+	const audio = new Audio();
+	audio.loop = true;
+
+	let currentPlaylist = "";
+	let songs = new Map<string, DeezerSong>();
+	let fetchedAt = 0;
+
+	const fetchSongs = async () => {
+		const response = await fetch(`/api/deezer/playlists/${currentPlaylist}`);
+		if (response.status === 404) {
+			throw new Error("Playlist not found or private");
+		}
+		if (!response.ok) throw new Error("Deezer is not responding");
+
+		const list: DeezerSong[] = await response.json();
+		songs = new Map(list.map((song) => [song.id, song]));
+		fetchedAt = Date.now();
+	};
+
+	return {
+		async loadPlaylist(playlistId) {
+			currentPlaylist = playlistId;
+			await fetchSongs();
+			return [...songs.keys()];
+		},
+
+		getTitle: async (songId) => songs.get(songId)?.title ?? null,
+
+		async play(songId) {
+			if (Date.now() - fetchedAt > REFRESH_AFTER) {
+				// If it fails the old links may still have a few minutes left
+				await fetchSongs().catch(() => {});
+			}
+
+			const song = songs.get(songId);
+			if (!song) throw new PlaybackError("refused");
+
+			audio.src = song.preview;
+
+			const { promise, resolve, reject } = Promise.withResolvers<void>();
+			const fail = (reason: PlaybackFailure) =>
+				reject(new PlaybackError(reason));
+			const timer = setTimeout(() => fail("timeout"), PLAY_TIMEOUT);
+
+			audio
+				.play()
+				.then(resolve, (error: Error) =>
+					fail(error.name === "NotAllowedError" ? "autoplay" : "refused"),
+				);
+
+			try {
+				await promise;
+			} finally {
+				clearTimeout(timer);
+			}
+		},
+
+		setVolume(volume) {
+			audio.volume = volume / 100;
+		},
+
+		destroy() {
+			audio.pause();
+			audio.removeAttribute("src");
+			audio.load();
+		},
+	};
+}

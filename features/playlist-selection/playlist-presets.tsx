@@ -1,14 +1,17 @@
+import { useAtomValue } from "jotai";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import ListItem from "@/components/custom/list-item";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import dataPlaylistPresets from "@/data/playlists.json";
+import { playlistPath } from "@/lib/music-source";
 import { addToHistory } from "@/lib/playlist-history";
-import type { PlaylistPreset } from "@/types/Playlist";
+import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
+import { musicSourceAtom } from "@/state/music-source";
 
 const PlaylistPresets = () => {
-	const playlistPresets: PlaylistPreset[] = dataPlaylistPresets.slice(0, 4);
+	const source = useAtomValue(musicSourceAtom);
+	const playlistPresets = PLAYLIST_PRESETS[source].slice(0, 4);
 
 	return (
 		<Card className="dark:bg-slate-900 bg-white">
@@ -18,14 +21,14 @@ const PlaylistPresets = () => {
 
 			<CardContent className="flex flex-col gap-6">
 				<ul className="grid grid-cols-2 gap-4">
-					{playlistPresets.map((playlist) => (
-						<ListItem key={playlist.id}>
+					{playlistPresets.map(({ id, name }) => (
+						<ListItem key={id}>
 							<Link
-								href={`/quizz/${playlist.id}`}
+								href={playlistPath({ source, id })}
 								className="w-10/12 break-words"
-								onClick={() => addToHistory(playlist)}
+								onClick={() => addToHistory({ source, id, name })}
 							>
-								{playlist.name}
+								{name}
 							</Link>
 						</ListItem>
 					))}

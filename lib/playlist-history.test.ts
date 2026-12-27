@@ -3,14 +3,26 @@ import { parseHistory, serializeHistory } from "./playlist-history";
 
 test("reads the format already saved in people's browsers", () => {
 	expect(parseHistory(";Metal:PL1;Custom Playlist:PL2")).toEqual([
-		{ id: "PL1", name: "Metal" },
-		{ id: "PL2", name: "Custom Playlist" },
+		{ source: "youtube", id: "PL1", name: "Metal" },
+		{ source: "youtube", id: "PL2", name: "Custom Playlist" },
 	]);
 });
 
+test("remembers where a playlist comes from", () => {
+	const entries = [
+		{ source: "youtube", id: "PL1", name: "Metal" },
+		{ source: "deezer", id: "1306931615", name: "Rock" },
+	] as const;
+	expect(parseHistory(serializeHistory([...entries]))).toEqual([...entries]);
+});
+
 test("keeps names containing separators usable", () => {
-	const saved = serializeHistory([{ id: "PL1", name: "Rock: 80s; live" }]);
-	expect(parseHistory(saved)).toEqual([{ id: "PL1", name: "Rock: 80s, live" }]);
+	const saved = serializeHistory([
+		{ source: "youtube", id: "PL1", name: "Rock: 80s; live" },
+	]);
+	expect(parseHistory(saved)).toEqual([
+		{ source: "youtube", id: "PL1", name: "Rock: 80s, live" },
+	]);
 });
 
 test("lists a replayed playlist once, as the most recent", () => {

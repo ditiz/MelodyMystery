@@ -5,6 +5,7 @@ import NbRoundInput from "@/features/playlist-selection/nb-round-input";
 import PlaylistHistory from "@/features/playlist-selection/playlist-history";
 import PlaylistInput from "@/features/playlist-selection/playlist-input";
 import PlaylistPresets from "@/features/playlist-selection/playlist-presets";
+import SourceSetting from "@/features/playlist-selection/source-setting";
 
 export default function Home() {
 	return (
@@ -18,6 +19,7 @@ export default function Home() {
 		>
 			<div className="flex flex-col gap-8 md:justify-self-end w-full md:max-w-xl">
 				<ErrorMessages />
+				<SourceSetting />
 				<NbRoundInput />
 				<PlaylistInput />
 			</div>

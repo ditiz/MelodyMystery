@@ -1,6 +1,6 @@
 "use client";
 
-import { useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,30 @@ import {
 	CardHeader,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+	type PlaylistRef,
+	playlistPath,
+	SOURCE_LABELS,
+} from "@/lib/music-source";
 import { addToHistory } from "@/lib/playlist-history";
-import { parsePlaylistId } from "@/lib/youtube-url";
+import { isDeezerShareLink, parsePlaylistLink } from "@/lib/playlist-link";
 import { errorsAtom } from "@/state/music-quizz";
+import { musicSourceAtom } from "@/state/music-source";
 import LabelInputPlaylistId from "./label-input-playlist-id";
 
+/** Share links hide the playlist behind a redirect only the server can read. */
+async function openShareLink(link: string): Promise<PlaylistRef | null> {
+	const response = await fetch(
+		`/api/deezer/share-link?link=${encodeURIComponent(link.trim())}`,
+	).catch(() => null);
+	if (!response?.ok) return null;
+
+	const { id }: { id: string } = await response.json();
+	return { source: "deezer", id };
+}
+
 const PlaylistInput = () => {
+	const source = useAtomValue(musicSourceAtom);
 	const setErrors = useSetAtom(errorsAtom);
 
 	const [playlistUrl, setPlaylistUrl] = useState("");
@@ -24,21 +42,26 @@ const PlaylistInput = () => {
 
 	const router = useRouter();
 
-	const handleStart = () => {
-		const id = parsePlaylistId(playlistUrl);
+	const handleStart = async () => {
+		const playlist = isDeezerShareLink(playlistUrl)
+			? await openShareLink(playlistUrl)
+			: parsePlaylistLink(playlistUrl, source);
 
-		if (!id) {
+		if (!playlist) {
 			setErrors([
 				{
 					type: "destructive",
-					message: "You have to give a YouTube playlist link or identifier",
+					message: `This is not a ${SOURCE_LABELS[source]} playlist link or id`,
 				},
 			]);
 			return;
 		}
 
-		addToHistory({ id, name: playlistName.trim() || "Custom Playlist" });
-		router.push(`/quizz/${id}`);
+		addToHistory({
+			...playlist,
+			name: playlistName.trim() || "Custom Playlist",
+		});
+		router.push(playlistPath(playlist));
 	};
 
 	return (
@@ -49,7 +72,7 @@ const PlaylistInput = () => {
 				</CardHeader>
 				<CardContent className="grid gap-4">
 					<section>
-						<LabelInputPlaylistId />
+						<LabelInputPlaylistId source={source} />
 						<Input
 							id="playlist-id"
 							onChange={(e) => setPlaylistUrl(e.target.value)}

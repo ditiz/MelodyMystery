@@ -1,0 +1,72 @@
+[
+	{
+		"id": "1306931615",
+		"name": "Rock",
+		"description": "Rock Essentials, by Deezer's rock editor"
+	},
+	{
+		"id": "1036183001",
+		"name": "Pop",
+		"description": "Pop Essentials, by Deezer's pop editor"
+	},
+	{
+		"id": "2655390504",
+		"name": "Metal",
+		"description": "Metal Essentials, by Deezer's metal editor"
+	},
+	{
+		"id": "700895155",
+		"name": "Chanson française",
+		"description": "The essentials of French chanson"
+	},
+	{
+		"id": "3155776842",
+		"name": "Top Worldwide",
+		"description": "The most played songs in the world right now"
+	},
+	{
+		"id": "1109890291",
+		"name": "Top France",
+		"description": "The most played songs in France right now"
+	},
+	{
+		"id": "867825522",
+		"name": "80s Hits",
+		"description": "The biggest hits of the 1980s"
+	},
+	{
+		"id": "878989033",
+		"name": "90s Hits",
+		"description": "The biggest hits of the 1990s"
+	},
+	{
+		"id": "751764391",
+		"name": "2000s Hits",
+		"description": "En mode 2000: French and international hits"
+	},
+	{
+		"id": "1724212365",
+		"name": "90s Rap",
+		"description": "The golden age of hip-hop"
+	},
+	{
+		"id": "3801761042",
+		"name": "Electronic",
+		"description": "Electronic Essentials, by Deezer's electronic editor"
+	},
+	{
+		"id": "613860315",
+		"name": "Disney",
+		"description": "Disney classics, in French"
+	},
+	{
+		"id": "754776991",
+		"name": "Film Classics",
+		"description": "Songs made famous by the movies"
+	},
+	{
+		"id": "4403076402",
+		"name": "TikTok Hits",
+		"description": "The songs heard all over TikTok"
+	}
+]

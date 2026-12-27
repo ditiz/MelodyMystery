@@ -1,4 +1,10 @@
 import { hasEnoughLeft, pickStart } from "./quizz";
+import {
+	PlaybackError,
+	type PlaybackFailure,
+	type SongPlayer,
+} from "./song-player";
+import { getVideoTitle } from "./youtube-titles";
 
 const API_URL = "https://www.youtube.com/iframe_api";
 const PLAYLIST_TIMEOUT = 10_000;
@@ -7,33 +13,10 @@ const PLAY_TIMEOUT = 15_000;
 const STALL_TIMEOUT = 6_000;
 const STALL_START = 10;
 
-/**
- * - `refused`: this video cannot be played here (removed, private, or the owner
- *   blocks embedding). Another one may work.
- * - `autoplay`: the browser wants a click before it lets sound out.
- * - `timeout`: YouTube accepted the video but never started it.
- */
-export type PlaybackFailure = "refused" | "autoplay" | "timeout";
-
-export class PlaybackError extends Error {
-	constructor(readonly reason: PlaybackFailure) {
-		super(`Playback failed: ${reason}`);
-	}
-}
-
 declare global {
 	interface Window {
 		onYouTubeIframeAPIReady?: () => void;
 	}
-}
-
-export interface SongPlayer {
-	/** Ids of the playable playlist entries. YouTube returns 200 at most. */
-	loadPlaylist: (playlistId: string) => Promise<string[]>;
-	/** Resolves once the song is audible, rejects with a PlaybackError. */
-	play: (videoId: string) => Promise<void>;
-	setVolume: (volume: number) => void;
-	destroy: () => void;
 }
 
 let api: Promise<typeof YT> | undefined;
@@ -71,10 +54,10 @@ function createPending<T>(ms: number, timeoutError: () => Error) {
 
 /**
  * Plays one song at a time in a YouTube iframe. The playlist is only used to
- * list its videos: the caller decides what plays, YouTube never moves on by
- * itself.
+ * list its videos, 200 at most: the caller decides what plays, YouTube never
+ * moves on by itself.
  */
-export async function createSongPlayer(
+export async function createYoutubePlayer(
 	container: HTMLElement,
 ): Promise<SongPlayer> {
 	const { Player, PlayerState } = await loadApi();
@@ -168,6 +151,7 @@ export async function createSongPlayer(
 
 			return current.promise;
 		},
+		getTitle: getVideoTitle,
 		setVolume: (volume) => player.setVolume(volume),
 		destroy() {
 			failSong("refused");

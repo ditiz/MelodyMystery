@@ -1,7 +1,7 @@
 # Melody Mystery
 
-Guess the song from a YouTube playlist. Pick a preset or paste any public
-playlist link: each round plays an extract, you choose between four titles, and
+Guess the song from a YouTube or Deezer playlist. Choose the music source, then
+pick a preset or paste any public playlist link: each round plays an extract, you choose between four titles, and
 the faster you answer the more points you get.
 
 Live at [melody-mystery.vercel.app](https://melody-mystery.vercel.app).
@@ -28,12 +28,22 @@ Biome and the tests also run before each commit (lefthook).
 
 ## How the music works
 
+`lib/song-player.ts` describes what the game needs from a music source. There are
+two, chosen by the setting on the home page:
+
 - `lib/youtube-player.ts` wraps the YouTube iframe player. The playlist is only
   used to list video ids (200 at most, a YouTube limit); after that each song is
   loaded by id, so YouTube never moves to another song on its own.
-- `lib/youtube-titles.ts` reads titles from YouTube's oEmbed endpoint.
+  Titles come from YouTube's oEmbed endpoint (`lib/youtube-titles.ts`).
+- `lib/deezer-player.ts` plays Deezer's 30 seconds previews in an audio element.
+  Deezer refuses calls from browsers, so `app/api/deezer` makes them. Preview
+  links last 15 minutes and are renewed during long games. Tracks without a
+  preview are left out.
+
+The rest does not know which source is playing:
+
 - `lib/quizz.ts` holds the rules: choices, where a song starts, score.
-- `hooks/useQuizz.ts` runs a game and skips the videos YouTube refuses to embed.
+- `hooks/useQuizz.ts` runs a game and skips the songs that do not play.
 
 YouTube sends no more than the first minute of a video to automated browsers.
 Songs that start later stall there, then restart near the beginning.

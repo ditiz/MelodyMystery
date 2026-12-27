@@ -1,16 +1,19 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createDeezerPlayer } from "@/lib/deezer-player";
+import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { buildChoices, type Choice, scoreFor, shuffle } from "@/lib/quizz";
-import {
-	createSongPlayer,
-	PlaybackError,
-	type SongPlayer,
-} from "@/lib/youtube-player";
-import { getVideoTitle } from "@/lib/youtube-titles";
+import { PlaybackError, type SongPlayer } from "@/lib/song-player";
+import { createYoutubePlayer } from "@/lib/youtube-player";
 import { errorsAtom, nbRoundAtom, scoreAtom } from "@/state/music-quizz";
 
 export const DEFAULT_VOLUME = 50;
+
+const CREATE_PLAYER = {
+	youtube: createYoutubePlayer,
+	deezer: createDeezerPlayer,
+};
 
 /** Give up after this many bad songs in a row, rather than load forever. */
 const MAX_TIMEOUTS = 2;
@@ -29,7 +32,7 @@ interface Question {
 	startedAt: number;
 }
 
-export function useQuizz(playlistId: string) {
+export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const router = useRouter();
 	const nbRound = useAtomValue(nbRoundAtom);
 	const setScore = useSetAtom(scoreAtom);
@@ -61,7 +64,7 @@ export function useQuizz(playlistId: string) {
 		let player: SongPlayer | undefined;
 
 		const setup = async () => {
-			player = await createSongPlayer(container);
+			player = await CREATE_PLAYER[source](container);
 			if (left) {
 				player.destroy();
 				return;
@@ -89,7 +92,7 @@ export function useQuizz(playlistId: string) {
 			player?.destroy();
 			container.replaceChildren();
 		};
-	}, [playlistId, quit, setErrors, setScore]);
+	}, [source, playlistId, quit, setErrors, setScore]);
 
 	/** Go through the shuffled playlist until a song plays. */
 	const playNextSong = async () => {
@@ -113,7 +116,7 @@ export function useQuizz(playlistId: string) {
 
 			try {
 				const [choices] = await Promise.all([
-					buildChoices(answerId, playlistRef.current, getVideoTitle),
+					buildChoices(answerId, playlistRef.current, player.getTitle),
 					player.play(answerId),
 				]);
 				if (playerRef.current !== player) return;
@@ -140,12 +143,14 @@ export function useQuizz(playlistId: string) {
 				if (error instanceof PlaybackError && error.reason === "timeout") {
 					timeouts++;
 					if (timeouts === MAX_TIMEOUTS) {
-						quit("YouTube is not responding, try again in a moment");
+						quit(
+							`${SOURCE_LABELS[source]} is not responding, try again in a moment`,
+						);
 						return;
 					}
 				}
 
-				// YouTube will not play this one here, try the next
+				// This one will not play here, try the next
 				queueRef.current.shift();
 			}
 		}

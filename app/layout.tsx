@@ -12,7 +12,7 @@ const lexendExa = Lexend_Exa({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
 	title: "Melody Mystery",
-	description: "Guess the song from your Youtube playlists",
+	description: "Guess the song from your YouTube or Deezer playlists",
 };
 
 export default function RootLayout({
