@@ -603,210 +603,245 @@
 		"id": "4696861764",
 		"name": "Queen",
 		"description": "The best of Queen",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 412
 	},
 	{
 		"id": "1954158102",
 		"name": "Michael Jackson",
 		"description": "The best of Michael Jackson",
-		"styles": ["artists", "pop", "soul"]
+		"styles": ["artists", "pop", "soul"],
+		"artistId": 259
 	},
 	{
 		"id": "1516635421",
 		"name": "The Beatles",
 		"description": "The best of The Beatles",
-		"styles": ["artists", "rock", "pop"]
+		"styles": ["artists", "rock", "pop"],
+		"artistId": 1
 	},
 	{
 		"id": "4422627442",
 		"name": "ABBA",
 		"description": "The best of ABBA",
-		"styles": ["artists", "pop"]
+		"styles": ["artists", "pop"],
+		"artistId": 180
 	},
 	{
 		"id": "4703627024",
 		"name": "The Rolling Stones",
 		"description": "The best of The Rolling Stones",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 11
 	},
 	{
 		"id": "1188894011",
 		"name": "David Bowie",
 		"description": "The best of David Bowie",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 997
 	},
 	{
 		"id": "3573897602",
 		"name": "Pink Floyd",
 		"description": "The best of Pink Floyd",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 860
 	},
 	{
 		"id": "4072577822",
 		"name": "Led Zeppelin",
 		"description": "The best of Led Zeppelin",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 848
 	},
 	{
 		"id": "1286722045",
 		"name": "AC/DC",
 		"description": "The best of AC/DC",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 115
 	},
 	{
 		"id": "1354282275",
 		"name": "Guns N' Roses",
 		"description": "The best of Guns N' Roses",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 663
 	},
 	{
 		"id": "2221901322",
 		"name": "Bob Marley",
 		"description": "The best of Bob Marley",
-		"styles": ["artists", "world"]
+		"styles": ["artists", "world"],
+		"artistId": 719
 	},
 	{
 		"id": "3457141922",
 		"name": "Madonna",
 		"description": "The best of Madonna",
-		"styles": ["artists", "pop"]
+		"styles": ["artists", "pop"],
+		"artistId": 290
 	},
 	{
 		"id": "3382903206",
 		"name": "Linkin Park",
 		"description": "The best of Linkin Park",
-		"styles": ["artists", "rock", "metal"]
+		"styles": ["artists", "rock", "metal"],
+		"artistId": 92
 	},
 	{
 		"id": "1073616751",
 		"name": "Coldplay",
 		"description": "The best of Coldplay",
-		"styles": ["artists", "rock", "pop"]
+		"styles": ["artists", "rock", "pop"],
+		"artistId": 892
 	},
 	{
 		"id": "5057884084",
 		"name": "Muse",
 		"description": "The best of Muse",
-		"styles": ["artists", "rock"]
+		"styles": ["artists", "rock"],
+		"artistId": 705
 	},
 	{
 		"id": "3133294742",
 		"name": "Daft Punk",
 		"description": "The best of Daft Punk",
-		"styles": ["artists", "dance", "french"]
+		"styles": ["artists", "dance", "french"],
+		"artistId": 27
 	},
 	{
 		"id": "3067981882",
 		"name": "David Guetta",
 		"description": "The best of David Guetta",
-		"styles": ["artists", "dance", "french"]
+		"styles": ["artists", "dance", "french"],
+		"artistId": 542
 	},
 	{
 		"id": "3645740262",
 		"name": "Eminem",
 		"description": "The best of Eminem",
-		"styles": ["artists", "rap"]
+		"styles": ["artists", "rap"],
+		"artistId": 13
 	},
 	{
 		"id": "3110421322",
 		"name": "Rihanna",
 		"description": "The best of Rihanna",
-		"styles": ["artists", "pop", "rap"]
+		"styles": ["artists", "pop", "rap"],
+		"artistId": 564
 	},
 	{
 		"id": "4191304002",
 		"name": "Beyoncé",
 		"description": "The best of Beyoncé",
-		"styles": ["artists", "pop", "rap"]
+		"styles": ["artists", "pop", "rap"],
+		"artistId": 145
 	},
 	{
 		"id": "4697225044",
 		"name": "Lady Gaga",
 		"description": "The best of Lady Gaga",
-		"styles": ["artists", "pop", "dance"]
+		"styles": ["artists", "pop", "dance"],
+		"artistId": 75491
 	},
 	{
 		"id": "3227703762",
 		"name": "Taylor Swift",
 		"description": "The best of Taylor Swift",
-		"styles": ["artists", "pop"]
+		"styles": ["artists", "pop"],
+		"artistId": 12246
 	},
 	{
 		"id": "2627341624",
 		"name": "Ed Sheeran",
 		"description": "The best of Ed Sheeran",
-		"styles": ["artists", "pop"]
+		"styles": ["artists", "pop"],
+		"artistId": 384236
 	},
 	{
 		"id": "3110422662",
 		"name": "The Weeknd",
 		"description": "The best of The Weeknd",
-		"styles": ["artists", "pop", "rap"]
+		"styles": ["artists", "pop", "rap"],
+		"artistId": 4050205
 	},
 	{
 		"id": "5627561402",
 		"name": "Billie Eilish",
 		"description": "The best of Billie Eilish",
-		"styles": ["artists", "pop"]
+		"styles": ["artists", "pop"],
+		"artistId": 9635624
 	},
 	{
 		"id": "1467179835",
 		"name": "Céline Dion",
 		"description": "The best of Céline Dion",
-		"styles": ["artists", "pop", "french"]
+		"styles": ["artists", "pop", "french"],
+		"artistId": 198
 	},
 	{
 		"id": "6677373164",
 		"name": "Stromae",
 		"description": "The best of Stromae",
-		"styles": ["artists", "pop", "french"]
+		"styles": ["artists", "pop", "french"],
+		"artistId": 310260
 	},
 	{
 		"id": "6407926464",
 		"name": "Jean-Jacques Goldman",
 		"description": "The best of Jean-Jacques Goldman",
-		"styles": ["artists", "french"]
+		"styles": ["artists", "french"],
+		"artistId": 1120
 	},
 	{
 		"id": "987181371",
 		"name": "Johnny Hallyday",
 		"description": "The best of Johnny Hallyday",
-		"styles": ["artists", "rock", "french"]
+		"styles": ["artists", "rock", "french"],
+		"artistId": 1060
 	},
 	{
 		"id": "8873837482",
 		"name": "A.R. Rahman",
 		"description": "The best of A.R. Rahman",
-		"styles": ["indian", "artists"]
+		"styles": ["indian", "artists"],
+		"artistId": 491
 	},
 	{
 		"id": "2538288788",
 		"name": "Arijit Singh",
 		"description": "The best of Arijit Singh",
-		"styles": ["indian", "artists"]
+		"styles": ["indian", "artists"],
+		"artistId": 3830821
 	},
 	{
 		"id": "8822310522",
 		"name": "Pritam",
 		"description": "The best of Pritam",
-		"styles": ["indian", "artists"]
+		"styles": ["indian", "artists"],
+		"artistId": 290619
 	},
 	{
 		"id": "5471132262",
 		"name": "Kishore Kumar",
 		"description": "The best of Kishore Kumar",
-		"styles": ["indian", "artists"]
+		"styles": ["indian", "artists"],
+		"artistId": 97141
 	},
 	{
 		"id": "8850329062",
 		"name": "Shreya Ghoshal",
 		"description": "The best of Shreya Ghoshal",
-		"styles": ["indian", "artists"]
+		"styles": ["indian", "artists"],
+		"artistId": 98371
 	},
 	{
 		"id": "11249985604",
 		"name": "Diljit Dosanjh",
 		"description": "The best of Diljit Dosanjh",
-		"styles": ["indian", "artists"]
+		"styles": ["indian", "artists"],
+		"artistId": 1199677
 	}
 ]

@@ -16,21 +16,22 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 	const audio = new Audio();
 	audio.loop = true;
 
-	let currentPlaylist = "";
-	let songs = new Map<string, DeezerSong>();
+	let playlistUrl = "";
+	const songs = new Map<string, DeezerSong>();
 	const names = new Map<string, Promise<SongName>>();
 	let fetchedAt = 0;
 	let wanted = "";
 
 	const fetchSongs = async () => {
-		const response = await fetch(`/api/deezer/playlists/${currentPlaylist}`);
+		const response = await fetch(playlistUrl);
 		if (response.status === 404) {
 			throw new Error("Playlist not found or private");
 		}
 		if (!response.ok) throw new Error("Deezer is not responding");
 
 		const list: DeezerSong[] = await response.json();
-		songs = new Map(list.map((song) => [song.id, song]));
+		// The hits can change on the way: keep those the game has started with
+		for (const song of list) songs.set(song.id, song);
 		fetchedAt = Date.now();
 	};
 
@@ -40,8 +41,9 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 	};
 
 	return {
-		async loadPlaylist(playlistId) {
-			currentPlaylist = playlistId;
+		async loadPlaylist(playlistId, nbHits) {
+			playlistUrl = `/api/deezer/playlists/${playlistId}?hits=${nbHits}`;
+			songs.clear();
 			await fetchSongs();
 			return [...songs.keys()];
 		},

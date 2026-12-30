@@ -53,3 +53,17 @@ describe.each(["youtube", "deezer"] as const)("%s presets", (source) => {
 		for (const { styles } of left) expect(styles).not.toContain("artists");
 	});
 });
+
+test("Deezer artist presets say who the artist is", () => {
+	const isForOne = ({ styles }: { styles: string[] }) =>
+		styles.includes("artists");
+	const artistIds = PLAYLIST_PRESETS.deezer
+		.filter(isForOne)
+		.map(({ artistId }) => artistId);
+
+	for (const id of artistIds) expect(Number.isInteger(id)).toBe(true);
+	expect(new Set(artistIds).size).toBe(artistIds.length);
+
+	const others = PLAYLIST_PRESETS.deezer.filter((preset) => !isForOne(preset));
+	for (const preset of others) expect(preset).not.toHaveProperty("artistId");
+});

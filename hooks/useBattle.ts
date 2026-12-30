@@ -9,6 +9,7 @@ import {
 	MIN_CONTENDERS,
 	rankSeats,
 } from "@/lib/battle";
+import { BATTLE_HITS } from "@/lib/hits";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { shuffle } from "@/lib/quizz";
 import { createRoster, type Roster } from "@/lib/roster";
@@ -131,6 +132,7 @@ export function useBattle(playlist: PlaylistRef, kind: BattleKind) {
 
 	const { containerRef, playerRef, quit, setVolume } = useSongPlayer(
 		playlist,
+		BATTLE_HITS,
 		async (player, songIds) => {
 			const songs = await Promise.all(
 				songIds.map(async (id) => ({ id, name: await player.readName(id) })),

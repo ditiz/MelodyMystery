@@ -16,8 +16,11 @@ export class PlaybackError extends Error {
 
 /** What a music source has to provide for the game to run on it. */
 export interface SongPlayer {
-	/** Ids of the songs that can be asked. Rejects with a message to display. */
-	loadPlaylist: (playlistId: string) => Promise<string[]>;
+	/**
+	 * Ids of the songs that can be asked: only the hits for a preset made for one
+	 * artist, `nbHits` at most. Rejects with a message to display.
+	 */
+	loadPlaylist: (playlistId: string, nbHits: number) => Promise<string[]>;
 	/** What the source says, right away: the artist may be missing. */
 	readName: (songId: string) => Promise<SongName | null>;
 	/**

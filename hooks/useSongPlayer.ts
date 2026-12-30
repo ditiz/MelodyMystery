@@ -18,11 +18,13 @@ const CREATE_PLAYER = {
  * The player of a playlist, for as long as the page is open. When something
  * fails before the game, or `quit` is called, the home page says why.
  *
+ * @param nbHits how many to play when it is a preset made for one artist.
  * @param onLoaded gets the songs, each one once. Check that `playerRef` still
  * holds the player after waiting for something: the page may have been left.
  */
 export function useSongPlayer(
 	{ source, id }: PlaylistRef,
+	nbHits: number,
 	onLoaded: (player: SongPlayer, songIds: string[]) => void | Promise<void>,
 ) {
 	const router = useRouter();
@@ -54,7 +56,7 @@ export function useSongPlayer(
 			}
 
 			player.setVolume(DEFAULT_VOLUME);
-			const ids = [...new Set(await player.loadPlaylist(id))];
+			const ids = [...new Set(await player.loadPlaylist(id, nbHits))];
 			if (left) return;
 
 			playerRef.current = player;
@@ -72,7 +74,7 @@ export function useSongPlayer(
 			player?.destroy();
 			container.replaceChildren();
 		};
-	}, [source, id, quit, setErrors]);
+	}, [source, id, nbHits, quit, setErrors]);
 
 	return {
 		/** Where the player can draw what it needs. */

@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { fetchPlaylistSongs, resolveShareLink } from "./deezer-api";
+import {
+	fetchArtistHits,
+	fetchPlaylistSongs,
+	fetchSongs,
+	resolveShareLink,
+} from "./deezer-api";
 
 const fetchSpy = spyOn(globalThis, "fetch");
 afterEach(() => fetchSpy.mockReset());
@@ -34,6 +39,99 @@ describe("fetchPlaylistSongs", () => {
 	test("does not mistake a quota error for a missing playlist", async () => {
 		replyWith(Response.json({ error: { code: 4, message: "Quota" } }));
 		await expect(fetchPlaylistSongs("42")).rejects.toThrow("Quota");
+	});
+});
+
+const tracksOf = (...titles: string[]) =>
+	Response.json({
+		data: titles.map((title, i) => ({
+			id: i + 1,
+			title_short: title,
+			preview: title === "Muted" ? "" : `u${i + 1}`,
+			artist: { name: "Queen" },
+		})),
+	});
+const songs = (nb: number) => Array.from({ length: nb }, (_, i) => `Hit ${i}`);
+const titles = (found: { title: string }[] | null) =>
+	found?.map(({ title }) => title);
+
+describe("fetchArtistHits", () => {
+	const hitsAmong = async (nbHits: number, ...names: string[]) => {
+		replyWith(tracksOf(...names));
+		return titles(await fetchArtistHits(412, nbHits));
+	};
+
+	test("asks for the top songs of the artist", async () => {
+		replyWith(tracksOf("Radio Ga Ga"));
+		expect(await fetchArtistHits(412, 25)).toEqual([
+			{ id: "1", artist: "Queen", title: "Radio Ga Ga", preview: "u1" },
+		]);
+		expect(fetchSpy.mock.lastCall?.[0]).toBe(
+			"https://api.deezer.com/artist/412/top?limit=100",
+		);
+	});
+
+	test("keeps the most popular first, and no more than asked", async () => {
+		expect(await hitsAmong(2, "One", "Two", "Three")).toEqual(["One", "Two"]);
+	});
+
+	test("does not count a song without a preview", async () => {
+		expect(await hitsAmong(2, "Muted", "Two", "Three")).toEqual([
+			"Two",
+			"Three",
+		]);
+	});
+
+	test("keeps one version of each song", async () => {
+		expect(await hitsAmong(25, "Halo", "Halo (Live)", "HALO")).toEqual([
+			"Halo",
+		]);
+	});
+
+	test("leaves Christmas out, but not Santa Rosa", async () => {
+		expect(
+			await hitsAmong(
+				25,
+				"Thank God It's Christmas",
+				"Happy Xmas (War Is Over)",
+				"Mon plus beau Noël",
+				"Santa Claus Is Coming To Town",
+				"Peace On Earth / Little Drummer Boy",
+				"Santa Rosa",
+			),
+		).toEqual(["Santa Rosa"]);
+	});
+});
+
+describe("fetchSongs", () => {
+	const QUEEN = "4696861764";
+
+	test("gives the hits of an artist preset", async () => {
+		replyWith(tracksOf(...songs(30)));
+		expect(await fetchSongs(QUEEN, 25)).toHaveLength(25);
+		expect(fetchSpy).toHaveBeenCalledTimes(1);
+	});
+
+	test("gives the playlist when there are too few hits", async () => {
+		replyWith(tracksOf(...songs(9)), tracksOf("From the playlist"));
+		expect(titles(await fetchSongs(QUEEN, 25))).toEqual(["From the playlist"]);
+	});
+
+	test("gives the playlist when Deezer has no hits to give", async () => {
+		const log = spyOn(console, "error").mockImplementation(() => {});
+		replyWith(
+			new Response(null, { status: 500 }),
+			tracksOf("From the playlist"),
+		);
+		expect(titles(await fetchSongs(QUEEN, 25))).toEqual(["From the playlist"]);
+		expect(log).toHaveBeenCalledTimes(1);
+		log.mockRestore();
+	});
+
+	test("does not touch the other playlists", async () => {
+		replyWith(tracksOf(...songs(60)));
+		expect(await fetchSongs("42", 25)).toHaveLength(60);
+		expect(fetchSpy.mock.lastCall?.[0]).toContain("/playlist/42/");
 	});
 });
 

@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BLIND_TEST_HITS } from "@/lib/hits";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { buildChoices, type Choice, scoreFor, shuffle } from "@/lib/quizz";
 import { PlaybackError } from "@/lib/song-player";
@@ -40,6 +41,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 
 	const { containerRef, playerRef, quit, setVolume } = useSongPlayer(
 		{ source, id: playlistId },
+		BLIND_TEST_HITS,
 		(_player, songIds) => {
 			playlistRef.current = songIds;
 			queueRef.current = shuffle(songIds);
