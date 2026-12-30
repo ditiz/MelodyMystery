@@ -130,6 +130,16 @@
 	padding-inline: clamp(1rem, 4vw, 4rem);
 }
 
+/* Out of the gutter and back in: what scrolls sideways is cut by the screen */
+@utility bleed {
+	margin-inline: calc(-1 * clamp(1rem, 4vw, 4rem));
+	padding-inline: clamp(1rem, 4vw, 4rem);
+}
+
+@utility no-scrollbar {
+	scrollbar-width: none;
+}
+
 /* Headings in the display font, at the width where it reads best */
 @utility headline {
 	font-family: var(--font-display);

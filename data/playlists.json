@@ -2,66 +2,799 @@
 	{
 		"id": "PLG7EWwhWrY25Q7RiWjWB20aiyPszZMlk5",
 		"name": "Metal",
-		"description": "Modern metal, updated regularly"
+		"description": "Modern metal, updated regularly",
+		"styles": ["metal"]
 	},
 	{
 		"id": "PLo3pNg0eiPc9QucHWnf-msi4iZZksjwP5",
 		"name": "Indie",
-		"description": "Chill indie and alternative songs"
+		"description": "Chill indie and alternative songs",
+		"styles": ["rock"]
 	},
 	{
 		"id": "PLyORnIW1xT6wFALM5dZlkFhOULbToFok3",
 		"name": "Rock",
-		"description": "The best rock songs of all time"
+		"description": "The best rock songs of all time",
+		"styles": ["rock"]
 	},
 	{
 		"id": "PLMC9KNkIncKvYin_USF1qoJQnIyMAfRxl",
 		"name": "Pop",
-		"description": "The best pop songs of all time"
+		"description": "The best pop songs of all time",
+		"styles": ["pop"]
 	},
 	{
 		"id": "PL9A1600EA18716662",
 		"name": "Daft Punk",
-		"description": "The best of Daft Punk"
+		"description": "The best of Daft Punk",
+		"styles": ["artists", "dance", "french"]
 	},
 	{
 		"id": "PL3QJxphXG1iCzpP9KcZU8EG5Z8O3HNb6X",
 		"name": "Metalcore",
-		"description": "The best of metalcore, updated regularly"
+		"description": "The best of metalcore, updated regularly",
+		"styles": ["metal"]
 	},
 	{
 		"id": "PLnhjE0e7vZaRekYPAhmAwHL3NWwOsNcU7",
 		"name": "Anime Openings",
-		"description": "The best anime openings"
+		"description": "The best anime openings",
+		"styles": ["screen"]
 	},
 	{
 		"id": "PL4BrNFx1j7E5p0FD0kFBtILUHH05EjjBI",
 		"name": "Pop Punk",
-		"description": "Anthems of the 1990s and early 2000s, with some rock and grunge"
+		"description": "Anthems of the 1990s and early 2000s, with some rock and grunge",
+		"styles": ["rock"]
 	},
 	{
 		"id": "PLbehTsDXEdSfNa_fj0-Lngk_moi1zG_dM",
 		"name": "Cartoon Songs",
-		"description": "The best cartoon songs"
+		"description": "The best cartoon songs",
+		"styles": ["screen"]
 	},
 	{
 		"id": "PLTo6svdhIL1cxS4ffGueFpVCF756ip-ab",
 		"name": "TikTok Songs",
-		"description": "The best TikTok songs of 2024"
+		"description": "The best TikTok songs of 2024",
+		"styles": ["hits"]
 	},
 	{
 		"id": "PLhQCJTkrHOwSX8LUnIMgaTq3chP1tiTut",
 		"name": "Best Metal Songs",
-		"description": "The 100 best metal songs of all time"
+		"description": "The 100 best metal songs of all time",
+		"styles": ["metal"]
 	},
 	{
 		"id": "PLm1WqxbDXbNCHPH-IXRW0HUacK-xzBr6L",
 		"name": "French Songs",
-		"description": "The most beautiful and famous French songs"
+		"description": "The most beautiful and famous French songs",
+		"styles": ["french"]
 	},
 	{
 		"id": "PL15B1E77BB5708555",
 		"name": "YouTube Most Viewed",
-		"description": "The most viewed songs on YouTube"
+		"description": "The most viewed songs on YouTube",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i",
+		"name": "Top Worldwide",
+		"description": "The most played songs in the world right now",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PL4fGSI1pDJn6O1LS0XSdF3RyO0Rq_LDeI",
+		"name": "Top USA",
+		"description": "The most played songs in the United States right now",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PL4fGSI1pDJn6_f5P3MnzXg9l3GDfnSlXa",
+		"name": "Top UK",
+		"description": "The most played songs in the United Kingdom right now",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PL4fGSI1pDJn7bK3y1Hx-qpHBqfr6cesNs",
+		"name": "Top France",
+		"description": "The most played songs in France right now",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "PLhNyfL3WbvS3RpbQm1eMWFLPEu6BcY166",
+		"name": "Most Streamed",
+		"description": "The 100 most streamed songs of all time",
+		"styles": ["hits"]
+	},
+	{
+		"id": "RDCLAK5uy_moVT3RtwEjOmKiQ29AV1QNtUoLqyD0B50",
+		"name": "50s Hits",
+		"description": "The biggest hits of the 1950s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "RDCLAK5uy_nK5Gc1RXC3Qj5f6q2q8yKSNHP9bc-5td0",
+		"name": "60s Hits",
+		"description": "The biggest hits of the 1960s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PLmXxqSJJq-yUF3jbzjF_pa--kuBuMlyQQ",
+		"name": "70s Hits",
+		"description": "The biggest hits of the 1970s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PLmXxqSJJq-yXrCPGIT2gn8b34JjOrl4Xf",
+		"name": "80s Hits",
+		"description": "The biggest hits of the 1980s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PLmXxqSJJq-yUvMWKuZQAB_8yxnjZaOZUp",
+		"name": "90s Hits",
+		"description": "The biggest hits of the 1990s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PLh9YLVVv7T2Qj2CJlwahQQR6PxnP8bNz3",
+		"name": "2000s Hits",
+		"description": "The biggest hits from 2000 to 2013",
+		"styles": ["hits"]
+	},
+	{
+		"id": "RDCLAK5uy_mGYde2Wyx9INZd6GbPcMWkxDOu6Utmedw",
+		"name": "2010s Hits",
+		"description": "The biggest hits of the 2010s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "PL10BZg10BCDQxKXg0qN_-Y6RwvfdDvJdy",
+		"name": "Party Hits",
+		"description": "Party songs from every decade",
+		"styles": ["moods"]
+	},
+	{
+		"id": "PLmXxqSJJq-yW3dlodNXNJf9OIzhGrj539",
+		"name": "Summer Songs",
+		"description": "Sunny classics, from rock to pop",
+		"styles": ["moods"]
+	},
+	{
+		"id": "PLNMTXgsQnLlCAYdQGh3sVAvun2hWZ_a6x",
+		"name": "90s Love Songs",
+		"description": "The slow dances of the 1990s",
+		"styles": ["moods"]
+	},
+	{
+		"id": "RDCLAK5uy_lzsHknmo26P5nkGiogVYHmdZPwreFtwwg",
+		"name": "Power Ballads",
+		"description": "Big voices, big guitars, big feelings",
+		"styles": ["moods", "rock"]
+	},
+	{
+		"id": "RDCLAK5uy_n47GxdoomrFNTUFtgEbZVtRt5WaIOMbCM",
+		"name": "One Hit Wonders",
+		"description": "One big hit in the 1980s, then silence",
+		"styles": ["hits"]
+	},
+	{
+		"id": "RDCLAK5uy_nwiihKFMxWvkwG-hJlHX0VxKYFlbL3Muk",
+		"name": "2000s Divas",
+		"description": "The pop stars of the 2000s",
+		"styles": ["pop"]
+	},
+	{
+		"id": "RDCLAK5uy_lBdj-S7dlwHFWFuEWGbHSc8CX84Xw6zto",
+		"name": "Boy Bands",
+		"description": "The golden age of boy bands",
+		"styles": ["pop"]
+	},
+	{
+		"id": "PLmWYEDTNOGUIoJHzTvDmxnfE1GxBaG7j5",
+		"name": "Eurovision",
+		"description": "The winners of the contest, since 1956",
+		"styles": ["hits", "pop"]
+	},
+	{
+		"id": "RDCLAK5uy_kOeihDkxwRjMxrIyvzrY3K-iUiWeaxZhY",
+		"name": "Christmas",
+		"description": "The songs that come back every December",
+		"styles": ["moods"]
+	},
+	{
+		"id": "RDCLAK5uy_lmIgpVUaVMLx2y9zKYLJuRAHraC21g21U",
+		"name": "Halloween",
+		"description": "Monsters, ghosts and other party guests",
+		"styles": ["moods"]
+	},
+	{
+		"id": "RDCLAK5uy_lWy02cQBnTVTlwuRauaGKeUDH3L6PXNxI",
+		"name": "Classic Rock",
+		"description": "The feel-good side of classic rock",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLse1AzEOESWSm9VpfEo0Z5jltivv7-vXf",
+		"name": "70s Rock",
+		"description": "The essential rock songs of the 1970s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLhwykgk4XwFlhenPwRXKx3pcOmCYfNe0Q",
+		"name": "90s Rock",
+		"description": "The rock anthems of the 1990s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "RDCLAK5uy_keb_mIiClglpMd5ycINvnTwCkoIu5Ce3k",
+		"name": "2000s Rock",
+		"description": "The rock hits of the 2000s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLpoUYdDxb6P4-KapXl76dLxXVVJYkQK12",
+		"name": "Hard Rock",
+		"description": "The greatest hard rock songs, picked by VH1",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLmXxqSJJq-yXQtNvNCeUsPIqne001dXov",
+		"name": "Soft Rock",
+		"description": "Smooth hits of the 1970s and 1980s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "RDCLAK5uy_kQDX7ciH8Pm8h48FWNLv5suF7U6abRhU4",
+		"name": "Grunge",
+		"description": "Seattle and beyond",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLUa6nRap6dEe6rzUXBWtsz4tKdHmrNwa2",
+		"name": "Punk",
+		"description": "The classics of the late 1970s and early 1980s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "RDCLAK5uy_loy5AcRTCthBz66OzjfKEUM6dBjbvwsQ4",
+		"name": "Emo",
+		"description": "The essential emo songs",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLJIN4yerwBlFOjuxrHfLtSYe3Fzm1pl7x",
+		"name": "Britpop",
+		"description": "The best of Britpop",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLZt1y58PWniX9ngr_S0sXGamktVkRuIde",
+		"name": "Alternative",
+		"description": "Alternative rock of the 1990s and 2000s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLmXxqSJJq-yWTswOPWtZVTrs5ZAAjFB_j",
+		"name": "80s Alternative",
+		"description": "New wave and college rock of the 1980s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "RDCLAK5uy_mDjgFurKZ7-JQgQUoNVU0Ydwb_g6oqMvI",
+		"name": "2000s Indie",
+		"description": "The indie scene of the 2000s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "PLkezPydZpc2vaqWRGmHMNv4OHHO5lnpoW",
+		"name": "French Rock",
+		"description": "The classics of French rock",
+		"styles": ["rock", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_khMA5iC_Hy79mWTECnc3-SNeJSt5SlZGg",
+		"name": "80s Metal",
+		"description": "The metal classics of the 1980s",
+		"styles": ["metal"]
+	},
+	{
+		"id": "PLWqoFnq2SBBWwoqZkOCGA6byxArcHbUDI",
+		"name": "Nu Metal",
+		"description": "The best nu metal songs",
+		"styles": ["metal"]
+	},
+	{
+		"id": "PLkp4guyWzKIroS4g6ppCIax0tXkGUmRt0",
+		"name": "Thrash Metal",
+		"description": "The 100 best thrash metal songs of all time",
+		"styles": ["metal"]
+	},
+	{
+		"id": "PL3a5RmrOjohPI4oYbYBlXiM8Ec54GlH3z",
+		"name": "Metal Covers",
+		"description": "Pop hits, played by metal bands",
+		"styles": ["metal"]
+	},
+	{
+		"id": "RDCLAK5uy_kjWs8kYE7G6CkEijcEvsO9MVdE5doD3uY",
+		"name": "Old School Rap",
+		"description": "The first years of hip-hop",
+		"styles": ["rap"]
+	},
+	{
+		"id": "RDCLAK5uy_l0pAECrSAnyfXn-bgZ6XveIzAjDixOiX0",
+		"name": "90s Rap",
+		"description": "The hip-hop party hits of the 1990s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "PLJygS-sIE3yYLXTuoX3mJnyGhYvZ7nsMo",
+		"name": "2000s Rap",
+		"description": "The hip-hop legends of the 2000s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "PL9tY0BWXOZFsdFwLbF_3Q8K4mPLixyij0",
+		"name": "2010s Rap",
+		"description": "The hip-hop hits of the 2010s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "PLem3R_LuT7QjdSWBbfjYzXIsAmFIVHPMi",
+		"name": "West Coast Rap",
+		"description": "The greatest rap songs from California",
+		"styles": ["rap"]
+	},
+	{
+		"id": "PL_xT-9TwYa4Ena7rUDQzcukJ_xMHNEAbe",
+		"name": "East Coast Rap",
+		"description": "New York rap of the 1990s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "RDCLAK5uy_ne3DJMol0EVIfwcuZnx2hQak0q6EbeBlY",
+		"name": "90s R&B",
+		"description": "The essential R&B of the 1990s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "PLJygS-sIE3yaW3wIZC2XaK8kW2zaXfTeo",
+		"name": "2000s R&B",
+		"description": "The R&B legends of the 2000s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "RDCLAK5uy_ncNOYjq7OOSZeazddJXSe-s9wXgjTG5uw",
+		"name": "French Rap",
+		"description": "The French rap hits of the moment",
+		"styles": ["rap", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_lCplrlwbbmO_SyyVYu7b-iXEQh_DPY3x0",
+		"name": "90s French Rap",
+		"description": "The golden age of French rap",
+		"styles": ["rap", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_lpQl1tpFgBfT2w8YIL6kHVAt_ow8Hm6kw",
+		"name": "2000s French Rap",
+		"description": "French rap of the 2000s",
+		"styles": ["rap", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_mfuAOVrpzolzVSNCU6ekcPE_JrslkppBg",
+		"name": "Afrobeats",
+		"description": "The Nigerian hits of the 2010s",
+		"styles": ["world"]
+	},
+	{
+		"id": "PLmXxqSJJq-yVfPqdjmaZ_qO6gGNOl1vog",
+		"name": "Soul",
+		"description": "Classic soul of the 1960s and 1970s",
+		"styles": ["soul"]
+	},
+	{
+		"id": "RDCLAK5uy_md9QGmtE2Pn3CLaFPcx9AhVuY7CmE2yes",
+		"name": "Motown",
+		"description": "The essential hits of the Detroit label",
+		"styles": ["soul"]
+	},
+	{
+		"id": "RDCLAK5uy_mrynfAqqTzblL7eNzOmiG3OCLKl1xblJY",
+		"name": "Funk",
+		"description": "Old-school funk",
+		"styles": ["soul"]
+	},
+	{
+		"id": "RDCLAK5uy_lwXnxGJ28lRP8WzewNcEpQKoSkysytWfU",
+		"name": "Disco",
+		"description": "The classics of the dance floor",
+		"styles": ["soul", "dance"]
+	},
+	{
+		"id": "RDCLAK5uy_nGgzkCTUJrY6A8IWiySTH-NK_7dNOB5Bk",
+		"name": "Reggae",
+		"description": "Roots reggae of the 1970s",
+		"styles": ["world"]
+	},
+	{
+		"id": "PLgHvvkkFVgple4LIw5214Q9ox8H9DfhmW",
+		"name": "Blues",
+		"description": "The best blues classics",
+		"styles": ["soul"]
+	},
+	{
+		"id": "PLAlWMY1Q2Z0nDuEK3Hm1jmkTgD8EOiMNe",
+		"name": "Jazz",
+		"description": "The best jazz classics",
+		"styles": ["soul"]
+	},
+	{
+		"id": "RDCLAK5uy_kVfoKrYSsJaHx3SLO8mp3WYuRHMrS8U_Q",
+		"name": "Country",
+		"description": "The classics of country music",
+		"styles": ["soul"]
+	},
+	{
+		"id": "RDCLAK5uy_mGt2vOEjyX4yUCxY4OrzVzZLR8nPXGPgE",
+		"name": "EDM",
+		"description": "The festival anthems of the 2010s",
+		"styles": ["dance"]
+	},
+	{
+		"id": "PLvZVm5v9C-k_oUkgi2d8I2y3nTL7jrZBx",
+		"name": "Eurodance",
+		"description": "The dance hits of the 1990s",
+		"styles": ["dance"]
+	},
+	{
+		"id": "PL4WM_yzutHMbxjRzbIITkC-_o3f353ajd",
+		"name": "French Touch",
+		"description": "The essentials of French electronic music",
+		"styles": ["dance", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_lk7bC42AIcIBpSBiioTBrFdJeDNLSGCyE",
+		"name": "Reggaeton",
+		"description": "Old-school reggaeton",
+		"styles": ["latin"]
+	},
+	{
+		"id": "RDCLAK5uy_lRQbFalJOe45Qa-ERq9tTVUIv6WZFW_WA",
+		"name": "Salsa",
+		"description": "The classics of salsa",
+		"styles": ["latin"]
+	},
+	{
+		"id": "RDCLAK5uy_kb9VsP3UHTddsaLV_LvfUnZW7i01Il_5c",
+		"name": "Latin Pop",
+		"description": "The Latin pop hits of the 2000s",
+		"styles": ["latin"]
+	},
+	{
+		"id": "RDCLAK5uy_l7K78k4EkjcFojhd1617rmUjY-aet6-t0",
+		"name": "K-Pop",
+		"description": "The party hits of K-pop",
+		"styles": ["world"]
+	},
+	{
+		"id": "RDCLAK5uy_kvhjcPWzH7xZL-WnqGbiA_euQGy5_cbHI",
+		"name": "J-Pop",
+		"description": "The J-pop songs everyone sings along to",
+		"styles": ["world"]
+	},
+	{
+		"id": "RDCLAK5uy_ne9LK1yhdHJsvZNIsmDirK1WT-sl7q8sQ",
+		"name": "Bollywood",
+		"description": "The songs of Hindi films everyone knows",
+		"styles": ["indian"]
+	},
+	{
+		"id": "RDCLAK5uy_l_Bj8rMsjkhFMMs-eLrA17_zjr9r6g_Eg",
+		"name": "Bollywood Party",
+		"description": "The Hindi film songs that fill the dance floor",
+		"styles": ["indian", "moods"]
+	},
+	{
+		"id": "PL9bw4S5ePsEEqCMJSiYZ-KTtEjzVy0YvK",
+		"name": "Bollywood Love",
+		"description": "The great love songs of Hindi cinema",
+		"styles": ["indian", "moods"]
+	},
+	{
+		"id": "RDCLAK5uy_kNNx8o3LyD3XF_wKmbZZRMsdiYpo5GjrM",
+		"name": "90s Bollywood",
+		"description": "Hindi film hits of the 1990s",
+		"styles": ["indian"]
+	},
+	{
+		"id": "RDCLAK5uy_n3kVkZJY_aKwLj0MeUHQZKZ_dw1cQ44HM",
+		"name": "2000s Bollywood",
+		"description": "Hindi film hits of the 2000s",
+		"styles": ["indian"]
+	},
+	{
+		"id": "RDCLAK5uy_nLOvZAnN86K4f-fJ6tUi0xHUPBHLBBkVE",
+		"name": "Bollywood Classics",
+		"description": "The romantic songs of old Hindi films",
+		"styles": ["indian"]
+	},
+	{
+		"id": "RDCLAK5uy_mFsmTeYZAVTX0sgiyO5h3Xag07yo5uXM4",
+		"name": "Indian Wedding",
+		"description": "The songs everyone dances to at a sangeet",
+		"styles": ["indian", "moods"]
+	},
+	{
+		"id": "RDCLAK5uy_kPXMN4aEfutjBW-XB5MKv6KNe0AtTcBtc",
+		"name": "Bhangra",
+		"description": "The dance music of Punjab",
+		"styles": ["indian"]
+	},
+	{
+		"id": "PLEK4199_zBwCqNxwJygffUonzfROKn0Kh",
+		"name": "Punjabi Hits",
+		"description": "The most popular songs in Punjabi",
+		"styles": ["indian"]
+	},
+	{
+		"id": "PLHuHXHyLu7BFhY3k1hdUdgZXyLJjOujTv",
+		"name": "Desi Hip-Hop",
+		"description": "Rap in Hindi and Punjabi",
+		"styles": ["indian", "rap"]
+	},
+	{
+		"id": "RDCLAK5uy_myv3cB_L96tlcINvAx0uS9LdgTdweJMYM",
+		"name": "90s Indian Pop",
+		"description": "Indian pop of the 1990s, away from the films",
+		"styles": ["indian"]
+	},
+	{
+		"id": "RDCLAK5uy_kwmNQ6C3BXrVOcih6fGljxeeekGrzjTtE",
+		"name": "Indian Indie",
+		"description": "The essentials of independent Indian music",
+		"styles": ["indian"]
+	},
+	{
+		"id": "RDCLAK5uy_mK5Tm0QWs6olkJqG_Df7EYlbbYGVxKl7M",
+		"name": "Tamil Hits",
+		"description": "The Tamil hits of the moment",
+		"styles": ["indian"]
+	},
+	{
+		"id": "PL0ZpYcTg19EEvB0BcWgOz6X6VHfE_Kr7W",
+		"name": "Telugu Hits",
+		"description": "The most viewed songs of Telugu cinema",
+		"styles": ["indian"]
+	},
+	{
+		"id": "PLnO8uDr9uT6GIi5rMqepocZEv6gIaCuH6",
+		"name": "Malayalam Hits",
+		"description": "Songs from the films of Kerala",
+		"styles": ["indian"]
+	},
+	{
+		"id": "PLUxrGaXn8VEnBBpHtwHFXzrrfWc3h5AJF",
+		"name": "Italian Songs",
+		"description": "Italian songs of the 1970s, 1980s and 1990s",
+		"styles": ["world"]
+	},
+	{
+		"id": "PLhhe7ckpKbaUMmGv4n7saCj4kSWe0lIpN",
+		"name": "French 60s",
+		"description": "French hits of the 1960s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "PLEtagt4J4P0JjIMTs5oZR9fGwDy5JSM-n",
+		"name": "French 70s",
+		"description": "French hits of the 1970s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_mWwefjEmOc-aIL0y5ce5hrur6-HPEHRsM",
+		"name": "French 80s",
+		"description": "French hits of the 1980s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_lAFyo08yCp6_aSsDCwLcrDTGEzPzryjtE",
+		"name": "French 90s",
+		"description": "French hits of the 1990s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "PLfYJatUfKgnnNSmeJwLflnNOKecIRHKZp",
+		"name": "French 2000s",
+		"description": "French hits of the 2000s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_nwGVTzraBvAR-wPGHBPeqp4Qb139ns16Y",
+		"name": "Disney",
+		"description": "Disney songs of the 21st century",
+		"styles": ["screen"]
+	},
+	{
+		"id": "RDCLAK5uy_m7lPvSqMhf3jITap1dAptuHHpzMeeGd4Y",
+		"name": "80s Movies",
+		"description": "The hit songs of 1980s films",
+		"styles": ["screen"]
+	},
+	{
+		"id": "PL4BrNFx1j7E5qDxSPIkeXgBqX0J7WaB2a",
+		"name": "Movie Scores",
+		"description": "The great film themes, without the words",
+		"styles": ["screen", "classical"]
+	},
+	{
+		"id": "PLRViBRbzYT05iafXQD7X_WjQKDZliWDOn",
+		"name": "Musicals",
+		"description": "The 100 best songs of Broadway",
+		"styles": ["screen"]
+	},
+	{
+		"id": "PL618GZhz39ntE-fgVJncR69IsjMcMKPSl",
+		"name": "Tarantino",
+		"description": "Music from the films of Quentin Tarantino",
+		"styles": ["screen"]
+	},
+	{
+		"id": "PLxX86jVRSRB8yR3OVgSld0R-Hr8_nT09T",
+		"name": "James Bond",
+		"description": "The theme songs of the films",
+		"styles": ["screen"]
+	},
+	{
+		"id": "PL9Ob3ua9wCurIBJwtufkgsg2LDvY_H34Z",
+		"name": "Video Games",
+		"description": "The best video game themes",
+		"styles": ["screen"]
+	},
+	{
+		"id": "RDCLAK5uy_llicVTy8JTX0jwExxTZpE2iiFxWO6exs8",
+		"name": "Grand Theft Auto",
+		"description": "Songs heard in the GTA games",
+		"styles": ["screen"]
+	},
+	{
+		"id": "PLHte6SYbRiamYSvGZN1NTrAr-X4mBdURR",
+		"name": "Dessins animés",
+		"description": "The opening songs of cartoons, in French",
+		"styles": ["screen", "french"]
+	},
+	{
+		"id": "PL2tMgWgIvcWmvK3JqG7hiSJond0fCcXwr",
+		"name": "Queen",
+		"description": "The best of Queen",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "PLUeQUfurHN6bjde_KttpUONL9C0wjJvGF",
+		"name": "Michael Jackson",
+		"description": "The best of Michael Jackson",
+		"styles": ["artists", "pop", "soul"]
+	},
+	{
+		"id": "PL0jp-uZ7a4g9FQWW5R_u0pz4yzV4RiOXu",
+		"name": "The Beatles",
+		"description": "The best of The Beatles",
+		"styles": ["artists", "rock", "pop"]
+	},
+	{
+		"id": "PLlb3q7unEBfPDh5GChvhqHISwPH23uYLC",
+		"name": "ABBA",
+		"description": "The best of ABBA",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "PL11CC59281C5FDFB3",
+		"name": "The Rolling Stones",
+		"description": "The best of The Rolling Stones",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "PLvHf4SnA7f8vsWHQUX_1WqGYuP5qO2oIo",
+		"name": "Madonna",
+		"description": "The best of Madonna",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "PL2D4A44B959D87893",
+		"name": "Metallica",
+		"description": "The best of Metallica",
+		"styles": ["artists", "metal"]
+	},
+	{
+		"id": "PL1343579D67ED4740",
+		"name": "Red Hot Chili Peppers",
+		"description": "The best of Red Hot Chili Peppers",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "PL9tY0BWXOZFvG07POOXZXhPWlSss84Sea",
+		"name": "Linkin Park",
+		"description": "The best of Linkin Park",
+		"styles": ["artists", "rock", "metal"]
+	},
+	{
+		"id": "PLsvoYlzBrLFAJd4hNQSHw1lYjDKeQB_iU",
+		"name": "Coldplay",
+		"description": "The best of Coldplay",
+		"styles": ["artists", "rock", "pop"]
+	},
+	{
+		"id": "PLRgSHCeagEV5xIPwkev2WD3D0Dz9AUXcj",
+		"name": "Eminem",
+		"description": "The best of Eminem",
+		"styles": ["artists", "rap"]
+	},
+	{
+		"id": "PL-8M5stZkYjoLwnpdoBTSQMLIq6x5l83V",
+		"name": "Rihanna",
+		"description": "The best of Rihanna",
+		"styles": ["artists", "pop", "rap"]
+	},
+	{
+		"id": "PL12E43D243BEF14F2",
+		"name": "Taylor Swift",
+		"description": "The best of Taylor Swift",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "PLjp0AEEJ0-fGKG_3skl0e1FQlJfnx-TJz",
+		"name": "Ed Sheeran",
+		"description": "The best of Ed Sheeran",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "PLB5aIZ32pYHT4pj18nKI2o8Gcvd6VqPJ3",
+		"name": "Céline Dion",
+		"description": "The best of Céline Dion",
+		"styles": ["artists", "pop", "french"]
+	},
+	{
+		"id": "PLJH3YxN1A0ZZSRSJsQest7HmkOkbPgi0v",
+		"name": "Jean-Jacques Goldman",
+		"description": "The best of Jean-Jacques Goldman",
+		"styles": ["artists", "french"]
+	},
+	{
+		"id": "RDCLAK5uy_l6PQ8P7JV3-etx29VGChtEGzLH2qd20w8",
+		"name": "A.R. Rahman",
+		"description": "The best of A.R. Rahman",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "RDCLAK5uy_kGLDDW42tws3jDBNB3m8eRcn3iDWMlwd8",
+		"name": "Arijit Singh",
+		"description": "The best of Arijit Singh",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "PLBKzzWUn97oZRdvK-BZ3pCP1PU7ApfQX-",
+		"name": "Kishore Kumar",
+		"description": "The best of Kishore Kumar",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "RDCLAK5uy_mohakJN7wWwelL56l4wpS1Et3o4Uz0IVY",
+		"name": "Lata Mangeshkar",
+		"description": "The best of Lata Mangeshkar",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "RDCLAK5uy_mo4dsd_7xUyzhj5ybkAcavdRUzunPlsJo",
+		"name": "Shreya Ghoshal",
+		"description": "The best of Shreya Ghoshal",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "PLfJQUedX9jfNSA_Wb_K5Pe51VV52qrvsP",
+		"name": "Diljit Dosanjh",
+		"description": "The best of Diljit Dosanjh",
+		"styles": ["indian", "artists"]
 	}
 ]

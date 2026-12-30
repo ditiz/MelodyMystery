@@ -1,0 +1,44 @@
+import { describe, expect, test } from "bun:test";
+import artists from "@/data/playlist-artists.json";
+import { splitName } from "./lettering";
+import { parsePlaylistLink } from "./playlist-link";
+import { PLAYLIST_PRESETS } from "./playlist-presets";
+import { STYLES } from "./playlist-styles";
+
+describe.each(["youtube", "deezer"] as const)("%s presets", (source) => {
+	const presets = PLAYLIST_PRESETS[source];
+
+	test("have an id of their source", () => {
+		for (const { id } of presets)
+			expect(parsePlaylistLink(id, source)).toEqual({ source, id });
+	});
+
+	test("are all different", () => {
+		const count = (key: "id" | "name") =>
+			new Set(presets.map((preset) => preset[key])).size;
+		expect(count("id")).toBe(presets.length);
+		expect(count("name")).toBe(presets.length);
+	});
+
+	test("have styles to filter by", () => {
+		for (const { styles } of presets) {
+			expect(styles.length).toBeGreaterThan(0);
+			for (const style of styles) expect(STYLES).toHaveProperty(style);
+		}
+		const used = new Set(presets.flatMap(({ styles }) => styles));
+		expect(used.size).toBe(Object.keys(STYLES).length);
+	});
+
+	// When this fails: python3 scripts/playlist-artists.py
+	test("have their artists written down for the search", () => {
+		for (const { id } of presets) expect(artists).toHaveProperty(id);
+	});
+
+	// Covers drop what they cannot draw and cut long lines
+	test("have a name that fits on a cover", () => {
+		for (const { name } of presets)
+			expect(splitName(name).join("")).toBe(
+				name.toUpperCase().replaceAll(" ", ""),
+			);
+	});
+});

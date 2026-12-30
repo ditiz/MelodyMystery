@@ -38,6 +38,8 @@ There is no database and no environment variable. Everything runs in the browser
 - `lib/youtube-player.ts` wraps the iframe player. The YouTube playlist is only used to list video ids. Never let it drive playback (`nextVideo`, `setShuffle`): it moves to another song by itself and changes the question. The player stays hidden because the title and the video give the answer away.
 - `lib/deezer-player.ts` plays 30 seconds previews. Deezer refuses calls from browsers, so they go through `app/api/deezer`. Preview links expire after 15 minutes and are renewed during long games.
 
+**Presets** are in `data/playlists.json` (YouTube) and `data/deezer-playlists.json`, the first 8 being on the home page. Each has `styles` to filter by, from `lib/playlist-styles.ts`. Decades are not written down: they are read in the name and the description. The search (`lib/preset-search.ts`) forgives typos and also looks at who plays in each playlist, from `data/playlist-artists.json`. After adding presets, run `python3 scripts/playlist-artists.py`, then `bun run check`, to update that file: a test fails until then.
+
 **Compatibility to keep:** YouTube games are at `/quizz/<id>` and Deezer ones at `/quizz/deezer/<id>`, because YouTube links were shared before Deezer existed. The history in `localStorage` is a `name:id;name:deezer/id` string that players already have in their browsers.
 
 **Styles:** Tailwind 4, with no config file: the theme is in `app/globals.css`. `components/ui` holds shadcn components built on the `radix-ui` package.
@@ -52,6 +54,7 @@ There is no database and no environment variable. Everything runs in the browser
 ## Things to know
 
 - YouTube only sends about the first minute of a video to automated browsers (Playwright, headless Chrome). Songs that start later wait 6 seconds, then restart near the beginning. This does not happen to real visitors, so measure YouTube playback in a normal browser.
+- Deezer has fewer previews on the production server than from other countries: some playlists have 40 at home and none there. Before adding a Deezer preset, count them at `https://melody-mystery.vercel.app/api/deezer/playlists/<id>`.
 - Many videos refuse to be embedded and nothing says so beforehand: oEmbed answers normally for them. The only way to know is to try to play them.
 - Deezer's terms forbid commercial use and require its logo to be visible (`features/music-quizz/deezer-credit.tsx`). Ads or payments would break them.
 - `agentRules: false` in `next.config.ts` stops `next dev` from writing an `AGENTS.md`.

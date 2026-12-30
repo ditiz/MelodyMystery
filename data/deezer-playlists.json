@@ -2,71 +2,811 @@
 	{
 		"id": "1306931615",
 		"name": "Rock",
-		"description": "Rock Essentials, by Deezer's rock editor"
+		"description": "Rock Essentials, by Deezer's rock editor",
+		"styles": ["rock"]
 	},
 	{
 		"id": "1036183001",
 		"name": "Pop",
-		"description": "Pop Essentials, by Deezer's pop editor"
+		"description": "Pop Essentials, by Deezer's pop editor",
+		"styles": ["pop"]
 	},
 	{
 		"id": "2655390504",
 		"name": "Metal",
-		"description": "Metal Essentials, by Deezer's metal editor"
+		"description": "Metal Essentials, by Deezer's metal editor",
+		"styles": ["metal"]
 	},
 	{
 		"id": "700895155",
 		"name": "Chanson française",
-		"description": "The essentials of French chanson"
+		"description": "The essentials of French chanson",
+		"styles": ["french"]
 	},
 	{
 		"id": "3155776842",
 		"name": "Top Worldwide",
-		"description": "The most played songs in the world right now"
+		"description": "The most played songs in the world right now",
+		"styles": ["hits"]
 	},
 	{
 		"id": "1109890291",
 		"name": "Top France",
-		"description": "The most played songs in France right now"
+		"description": "The most played songs in France right now",
+		"styles": ["hits", "french"]
 	},
 	{
 		"id": "867825522",
 		"name": "80s Hits",
-		"description": "The biggest hits of the 1980s"
+		"description": "The biggest hits of the 1980s",
+		"styles": ["hits"]
 	},
 	{
 		"id": "878989033",
 		"name": "90s Hits",
-		"description": "The biggest hits of the 1990s"
+		"description": "The biggest hits of the 1990s",
+		"styles": ["hits"]
 	},
 	{
 		"id": "751764391",
 		"name": "2000s Hits",
-		"description": "En mode 2000: French and international hits"
+		"description": "En mode 2000: French and international hits",
+		"styles": ["hits"]
 	},
 	{
 		"id": "1724212365",
 		"name": "90s Rap",
-		"description": "The golden age of hip-hop"
+		"description": "The golden age of hip-hop",
+		"styles": ["rap"]
 	},
 	{
 		"id": "3801761042",
 		"name": "Electronic",
-		"description": "Electronic Essentials, by Deezer's electronic editor"
+		"description": "Electronic Essentials, by Deezer's electronic editor",
+		"styles": ["dance"]
 	},
 	{
 		"id": "613860315",
 		"name": "Disney",
-		"description": "Disney classics, in French"
+		"description": "Disney classics, in French",
+		"styles": ["screen", "french"]
 	},
 	{
 		"id": "754776991",
 		"name": "Film Classics",
-		"description": "Songs made famous by the movies"
+		"description": "Songs made famous by the movies",
+		"styles": ["screen"]
 	},
 	{
 		"id": "4403076402",
 		"name": "TikTok Hits",
-		"description": "The songs heard all over TikTok"
+		"description": "The songs heard all over TikTok",
+		"styles": ["hits"]
+	},
+	{
+		"id": "1313621735",
+		"name": "Top USA",
+		"description": "The most played songs in the United States right now",
+		"styles": ["hits"]
+	},
+	{
+		"id": "1111142221",
+		"name": "Top UK",
+		"description": "The most played songs in the United Kingdom right now",
+		"styles": ["hits"]
+	},
+	{
+		"id": "620264073",
+		"name": "60s Hits",
+		"description": "The biggest hits of the 1960s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "1470022445",
+		"name": "70s Hits",
+		"description": "The biggest hits of the 1970s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "8282573142",
+		"name": "2010s Hits",
+		"description": "The biggest hits of the 2010s",
+		"styles": ["hits"]
+	},
+	{
+		"id": "2097558104",
+		"name": "Party Hits",
+		"description": "The songs that fill the dance floor today",
+		"styles": ["moods"]
+	},
+	{
+		"id": "1913763402",
+		"name": "80s Party",
+		"description": "The songs that filled the dance floor in the 1980s",
+		"styles": ["moods"]
+	},
+	{
+		"id": "4884747864",
+		"name": "Summer Hits",
+		"description": "The songs of the summer",
+		"styles": ["moods"]
+	},
+	{
+		"id": "1311397405",
+		"name": "Love Ballads",
+		"description": "Slow songs for two",
+		"styles": ["moods"]
+	},
+	{
+		"id": "1030833471",
+		"name": "Power Ballads",
+		"description": "Big voices, big guitars, big feelings",
+		"styles": ["moods", "rock"]
+	},
+	{
+		"id": "8847611602",
+		"name": "Duets",
+		"description": "Two voices for one song",
+		"styles": ["moods", "pop"]
+	},
+	{
+		"id": "1282519785",
+		"name": "Girl Power",
+		"description": "Pop hits by women who do not wait for permission",
+		"styles": ["moods", "pop"]
+	},
+	{
+		"id": "1601999415",
+		"name": "Shower Songs",
+		"description": "French and international hits to sing out loud",
+		"styles": ["moods"]
+	},
+	{
+		"id": "3773404202",
+		"name": "Christmas",
+		"description": "The songs that come back every December",
+		"styles": ["moods"]
+	},
+	{
+		"id": "2341403082",
+		"name": "Halloween",
+		"description": "Monsters, ghosts and other party guests",
+		"styles": ["moods"]
+	},
+	{
+		"id": "1437011185",
+		"name": "60s Rock",
+		"description": "The rock classics of the 1960s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "1405240385",
+		"name": "70s Rock",
+		"description": "The rock classics of the 1970s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "8621268482",
+		"name": "80s Rock",
+		"description": "The rock classics of the 1980s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "1728093421",
+		"name": "90s Rock",
+		"description": "The rock classics of the 1990s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "1419215845",
+		"name": "2000s Rock",
+		"description": "The rock classics of the 2000s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "1057779131",
+		"name": "2010s Rock",
+		"description": "The rock classics of the 2010s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "761604441",
+		"name": "Hard Rock",
+		"description": "Hard Rock Essentials, by Deezer's rock editor",
+		"styles": ["rock"]
+	},
+	{
+		"id": "1371750135",
+		"name": "Punk",
+		"description": "Punk Essentials, by Deezer's rock editor",
+		"styles": ["rock"]
+	},
+	{
+		"id": "861202821",
+		"name": "Pop Punk",
+		"description": "Pop Punk Essentials, by Deezer's rock editor",
+		"styles": ["rock"]
+	},
+	{
+		"id": "1431800665",
+		"name": "Grunge",
+		"description": "Grunge Essentials, by Deezer's rock editor",
+		"styles": ["rock"]
+	},
+	{
+		"id": "3885229042",
+		"name": "Britpop",
+		"description": "Brit Pop Essentials, by Deezer's rock editor",
+		"styles": ["rock"]
+	},
+	{
+		"id": "668126235",
+		"name": "Alternative",
+		"description": "Alternative Essentials, by Deezer's alternative editor",
+		"styles": ["rock"]
+	},
+	{
+		"id": "8929584182",
+		"name": "2000s Indie",
+		"description": "The indie rock of the 2000s",
+		"styles": ["rock"]
+	},
+	{
+		"id": "8515679522",
+		"name": "New Wave",
+		"description": "New Wave Essentials, by Deezer's alternative editor",
+		"styles": ["rock"]
+	},
+	{
+		"id": "847814561",
+		"name": "French Rock",
+		"description": "The essentials of French rock",
+		"styles": ["rock", "french"]
+	},
+	{
+		"id": "1294679255",
+		"name": "80s Metal",
+		"description": "The metal classics of the 1980s",
+		"styles": ["metal"]
+	},
+	{
+		"id": "1367442165",
+		"name": "Nu Metal",
+		"description": "Nu Metal Essentials, by Deezer's metal editor",
+		"styles": ["metal"]
+	},
+	{
+		"id": "5172233424",
+		"name": "80s Rap",
+		"description": "The first years of hip-hop",
+		"styles": ["rap"]
+	},
+	{
+		"id": "4676818664",
+		"name": "2000s Rap",
+		"description": "The hip-hop hits of the 2000s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "7662551722",
+		"name": "2010s Rap",
+		"description": "The hip-hop hits of the 2010s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "2979302822",
+		"name": "West Coast Rap",
+		"description": "The essentials of Californian rap",
+		"styles": ["rap"]
+	},
+	{
+		"id": "1976915302",
+		"name": "East Coast Rap",
+		"description": "The essentials of New York rap",
+		"styles": ["rap"]
+	},
+	{
+		"id": "5014738124",
+		"name": "90s R&B",
+		"description": "The R&B hits of the 1990s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "2021626162",
+		"name": "2000s R&B",
+		"description": "The R&B hits of the 2000s",
+		"styles": ["rap"]
+	},
+	{
+		"id": "3272614282",
+		"name": "French Rap",
+		"description": "The big names of French rap",
+		"styles": ["rap", "french"]
+	},
+	{
+		"id": "1182010551",
+		"name": "90s French Rap",
+		"description": "The golden age of French rap",
+		"styles": ["rap", "french"]
+	},
+	{
+		"id": "4676814864",
+		"name": "2000s French Rap",
+		"description": "French rap of the 2000s",
+		"styles": ["rap", "french"]
+	},
+	{
+		"id": "5175061384",
+		"name": "2010s French Rap",
+		"description": "French rap of the 2010s",
+		"styles": ["rap", "french"]
+	},
+	{
+		"id": "1440614715",
+		"name": "Afro Hits",
+		"description": "The biggest Afro hits of the moment",
+		"styles": ["world"]
+	},
+	{
+		"id": "9826050722",
+		"name": "Zouk",
+		"description": "The essentials of zouk",
+		"styles": ["world"]
+	},
+	{
+		"id": "1257789321",
+		"name": "Soul",
+		"description": "Soul Essentials, by Deezer's soul editor",
+		"styles": ["soul"]
+	},
+	{
+		"id": "3798795702",
+		"name": "Funk",
+		"description": "Funk Essentials, by Deezer's soul editor",
+		"styles": ["soul"]
+	},
+	{
+		"id": "2015058202",
+		"name": "Disco",
+		"description": "Disco Essentials, by Deezer's soul editor",
+		"styles": ["soul", "dance"]
+	},
+	{
+		"id": "2448918882",
+		"name": "Reggae",
+		"description": "Reggae Essentials, by Deezer's reggae editor",
+		"styles": ["world"]
+	},
+	{
+		"id": "1767932902",
+		"name": "Blues",
+		"description": "Blues Essentials, by Deezer's blues editor",
+		"styles": ["soul"]
+	},
+	{
+		"id": "1615514485",
+		"name": "Jazz",
+		"description": "Jazz Essentials, by Deezer's jazz editor",
+		"styles": ["soul"]
+	},
+	{
+		"id": "1294431447",
+		"name": "Country",
+		"description": "Country Essentials, by Deezer's country editor",
+		"styles": ["soul"]
+	},
+	{
+		"id": "2265794682",
+		"name": "House",
+		"description": "House Essentials, by Deezer's dance editor",
+		"styles": ["dance"]
+	},
+	{
+		"id": "6423436964",
+		"name": "French Touch",
+		"description": "The essentials of French electronic music",
+		"styles": ["dance", "french"]
+	},
+	{
+		"id": "1251129741",
+		"name": "Eurodance",
+		"description": "The dance hits of the 1990s",
+		"styles": ["dance"]
+	},
+	{
+		"id": "2159765062",
+		"name": "2010s Dance",
+		"description": "The dance hits of the 2010s",
+		"styles": ["dance"]
+	},
+	{
+		"id": "789123393",
+		"name": "Reggaeton",
+		"description": "The classics of reggaeton",
+		"styles": ["latin"]
+	},
+	{
+		"id": "900886205",
+		"name": "Salsa",
+		"description": "The classics of salsa",
+		"styles": ["latin"]
+	},
+	{
+		"id": "5104249748",
+		"name": "Latin Classics",
+		"description": "The Latin songs everyone knows",
+		"styles": ["latin"]
+	},
+	{
+		"id": "873660353",
+		"name": "K-Pop",
+		"description": "K-Pop Essentials, by Deezer's K-pop editor",
+		"styles": ["world"]
+	},
+	{
+		"id": "5714603022",
+		"name": "Bollywood",
+		"description": "The Hindi film hits of the moment",
+		"styles": ["indian"]
+	},
+	{
+		"id": "2484265848",
+		"name": "Bollywood Party",
+		"description": "The Hindi film songs that fill the dance floor",
+		"styles": ["indian", "moods"]
+	},
+	{
+		"id": "12598573043",
+		"name": "Bollywood Love",
+		"description": "The great love songs of Hindi cinema",
+		"styles": ["indian", "moods"]
+	},
+	{
+		"id": "11125835464",
+		"name": "90s Bollywood",
+		"description": "Hindi film hits of the 1990s",
+		"styles": ["indian"]
+	},
+	{
+		"id": "8069423002",
+		"name": "2000s Bollywood",
+		"description": "Hindi film hits of the 2000s and 2010s",
+		"styles": ["indian"]
+	},
+	{
+		"id": "11193162724",
+		"name": "Bollywood Classics",
+		"description": "The golden voices of old Hindi films",
+		"styles": ["indian"]
+	},
+	{
+		"id": "2484256828",
+		"name": "Indian Wedding",
+		"description": "The songs everyone dances to at a sangeet",
+		"styles": ["indian", "moods"]
+	},
+	{
+		"id": "4784900164",
+		"name": "Bhangra",
+		"description": "The dance music of Punjab",
+		"styles": ["indian"]
+	},
+	{
+		"id": "5429817602",
+		"name": "Punjabi Hits",
+		"description": "The most popular songs in Punjabi",
+		"styles": ["indian"]
+	},
+	{
+		"id": "2484273908",
+		"name": "Desi Hip-Hop",
+		"description": "Indian hip-hop and pop of the moment",
+		"styles": ["indian", "rap"]
+	},
+	{
+		"id": "15733101621",
+		"name": "Indian Indie",
+		"description": "Independent Indian music, with some softer film songs",
+		"styles": ["indian"]
+	},
+	{
+		"id": "13523718423",
+		"name": "Tamil Hits",
+		"description": "The Tamil hits of the 2020s",
+		"styles": ["indian"]
+	},
+	{
+		"id": "6006708324",
+		"name": "Telugu Hits",
+		"description": "Songs from the films of Telugu cinema",
+		"styles": ["indian"]
+	},
+	{
+		"id": "4588931828",
+		"name": "Malayalam Hits",
+		"description": "Songs from the films of Kerala",
+		"styles": ["indian"]
+	},
+	{
+		"id": "15782298681",
+		"name": "Indian Classical",
+		"description": "Ragas on the sitar, the flute and the santoor",
+		"styles": ["indian", "classical"]
+	},
+	{
+		"id": "747148961",
+		"name": "Classical",
+		"description": "Classical Essentials, by Deezer's classical editor",
+		"styles": ["classical"]
+	},
+	{
+		"id": "1420459465",
+		"name": "Variété française",
+		"description": "The essentials of French pop",
+		"styles": ["french"]
+	},
+	{
+		"id": "944752975",
+		"name": "French 60s",
+		"description": "French hits of the 1960s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "821019291",
+		"name": "French 70s",
+		"description": "French hits of the 1970s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "791349661",
+		"name": "French 80s",
+		"description": "French hits of the 1980s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "1051470831",
+		"name": "French 90s",
+		"description": "French hits of the 1990s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "713806955",
+		"name": "French 2000s",
+		"description": "French hits of the 2000s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "1162725851",
+		"name": "French 2010s",
+		"description": "French hits of the 2010s",
+		"styles": ["hits", "french"]
+	},
+	{
+		"id": "6238866284",
+		"name": "80s Movies",
+		"description": "Songs from the films of the 1980s",
+		"styles": ["screen"]
+	},
+	{
+		"id": "6223140704",
+		"name": "90s Movies",
+		"description": "Songs from the films of the 1990s",
+		"styles": ["screen"]
+	},
+	{
+		"id": "9016993522",
+		"name": "Anime",
+		"description": "Anime Essentials, by Deezer's soundtracks editor",
+		"styles": ["screen"]
+	},
+	{
+		"id": "4696861764",
+		"name": "Queen",
+		"description": "The best of Queen",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "1954158102",
+		"name": "Michael Jackson",
+		"description": "The best of Michael Jackson",
+		"styles": ["artists", "pop", "soul"]
+	},
+	{
+		"id": "1516635421",
+		"name": "The Beatles",
+		"description": "The best of The Beatles",
+		"styles": ["artists", "rock", "pop"]
+	},
+	{
+		"id": "4422627442",
+		"name": "ABBA",
+		"description": "The best of ABBA",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "4703627024",
+		"name": "The Rolling Stones",
+		"description": "The best of The Rolling Stones",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "1188894011",
+		"name": "David Bowie",
+		"description": "The best of David Bowie",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "3573897602",
+		"name": "Pink Floyd",
+		"description": "The best of Pink Floyd",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "4072577822",
+		"name": "Led Zeppelin",
+		"description": "The best of Led Zeppelin",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "1286722045",
+		"name": "AC/DC",
+		"description": "The best of AC/DC",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "1354282275",
+		"name": "Guns N' Roses",
+		"description": "The best of Guns N' Roses",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "2221901322",
+		"name": "Bob Marley",
+		"description": "The best of Bob Marley",
+		"styles": ["artists", "world"]
+	},
+	{
+		"id": "3457141922",
+		"name": "Madonna",
+		"description": "The best of Madonna",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "3382903206",
+		"name": "Linkin Park",
+		"description": "The best of Linkin Park",
+		"styles": ["artists", "rock", "metal"]
+	},
+	{
+		"id": "1073616751",
+		"name": "Coldplay",
+		"description": "The best of Coldplay",
+		"styles": ["artists", "rock", "pop"]
+	},
+	{
+		"id": "5057884084",
+		"name": "Muse",
+		"description": "The best of Muse",
+		"styles": ["artists", "rock"]
+	},
+	{
+		"id": "3133294742",
+		"name": "Daft Punk",
+		"description": "The best of Daft Punk",
+		"styles": ["artists", "dance", "french"]
+	},
+	{
+		"id": "3067981882",
+		"name": "David Guetta",
+		"description": "The best of David Guetta",
+		"styles": ["artists", "dance", "french"]
+	},
+	{
+		"id": "3645740262",
+		"name": "Eminem",
+		"description": "The best of Eminem",
+		"styles": ["artists", "rap"]
+	},
+	{
+		"id": "3110421322",
+		"name": "Rihanna",
+		"description": "The best of Rihanna",
+		"styles": ["artists", "pop", "rap"]
+	},
+	{
+		"id": "4191304002",
+		"name": "Beyoncé",
+		"description": "The best of Beyoncé",
+		"styles": ["artists", "pop", "rap"]
+	},
+	{
+		"id": "4697225044",
+		"name": "Lady Gaga",
+		"description": "The best of Lady Gaga",
+		"styles": ["artists", "pop", "dance"]
+	},
+	{
+		"id": "3227703762",
+		"name": "Taylor Swift",
+		"description": "The best of Taylor Swift",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "2627341624",
+		"name": "Ed Sheeran",
+		"description": "The best of Ed Sheeran",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "3110422662",
+		"name": "The Weeknd",
+		"description": "The best of The Weeknd",
+		"styles": ["artists", "pop", "rap"]
+	},
+	{
+		"id": "5627561402",
+		"name": "Billie Eilish",
+		"description": "The best of Billie Eilish",
+		"styles": ["artists", "pop"]
+	},
+	{
+		"id": "1467179835",
+		"name": "Céline Dion",
+		"description": "The best of Céline Dion",
+		"styles": ["artists", "pop", "french"]
+	},
+	{
+		"id": "6677373164",
+		"name": "Stromae",
+		"description": "The best of Stromae",
+		"styles": ["artists", "pop", "french"]
+	},
+	{
+		"id": "6407926464",
+		"name": "Jean-Jacques Goldman",
+		"description": "The best of Jean-Jacques Goldman",
+		"styles": ["artists", "french"]
+	},
+	{
+		"id": "987181371",
+		"name": "Johnny Hallyday",
+		"description": "The best of Johnny Hallyday",
+		"styles": ["artists", "rock", "french"]
+	},
+	{
+		"id": "8873837482",
+		"name": "A.R. Rahman",
+		"description": "The best of A.R. Rahman",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "2538288788",
+		"name": "Arijit Singh",
+		"description": "The best of Arijit Singh",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "8822310522",
+		"name": "Pritam",
+		"description": "The best of Pritam",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "5471132262",
+		"name": "Kishore Kumar",
+		"description": "The best of Kishore Kumar",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "8850329062",
+		"name": "Shreya Ghoshal",
+		"description": "The best of Shreya Ghoshal",
+		"styles": ["indian", "artists"]
+	},
+	{
+		"id": "11249985604",
+		"name": "Diljit Dosanjh",
+		"description": "The best of Diljit Dosanjh",
+		"styles": ["indian", "artists"]
 	}
 ]
