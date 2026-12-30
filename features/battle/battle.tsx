@@ -129,7 +129,7 @@ const BattleGame = ({
 			)}
 
 			{/* Players only make sound */}
-			<div ref={battle.containerRef} className="hidden" />
+			<div ref={battle.containerRef} className="offstage" inert />
 		</article>
 	);
 };

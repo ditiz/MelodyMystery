@@ -74,7 +74,7 @@ const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 			)}
 
 			{/* The title and the video would give the answer away */}
-			<div ref={quizz.containerRef} className="hidden" />
+			<div ref={quizz.containerRef} className="offstage" inert />
 		</article>
 	);
 };

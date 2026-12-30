@@ -140,6 +140,22 @@
 	scrollbar-width: none;
 }
 
+/*
+ * Heard but not seen, for the players. Never `display: none`: YouTube then
+ * swaps its video for a new one once it plays, and Safari only starts a video
+ * with sound from a tap. Add `inert`, or the keyboard still gets in.
+ */
+@utility offstage {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+
 /* Headings in the display font, at the width where it reads best */
 @utility headline {
 	font-family: var(--font-display);
