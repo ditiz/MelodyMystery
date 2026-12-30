@@ -1,5 +1,6 @@
 import type { Room, RoomError, SharedState, UserState } from "trystero";
 import { isProfile, MAX_PLAYERS, type Profile, type RoomGame } from "./room";
+import type { RoomFailure } from "./room-failure";
 import { hostOf } from "./room-link";
 
 const APP_ID = "melody-mystery.vercel.app";
@@ -10,26 +11,6 @@ const APP_ID = "melody-mystery.vercel.app";
 const NB_RELAYS = 8;
 /** A page that is reloaded can hold its room for a moment. */
 const LOCK_TIMEOUT = 3_000;
-
-/**
- * - `broken-link`: the link was cut on its way.
- * - `open-elsewhere`: another tab of this browser is in the room.
- * - `unsupported`: no direct links here, or not a secure page.
- * - `full`: the room has all its players.
- * - `no-relay`: nothing answers to introduce the players to each other.
- * - `no-direct-link`: they were introduced, but a network refuses the link.
- * - `wrong-clock`: what one says is dated too far ahead for the other.
- * - `not-found`: nobody is there.
- */
-export type RoomFailure =
-	| "broken-link"
-	| "open-elsewhere"
-	| "unsupported"
-	| "full"
-	| "no-relay"
-	| "no-direct-link"
-	| "wrong-clock"
-	| "not-found";
 
 export class RoomFailed extends Error {
 	constructor(readonly reason: RoomFailure) {
@@ -52,7 +33,6 @@ export interface RoomConnection {
 	profiles: UserState<Profile | null>;
 	/** The others only, whether they play or are still at the door. */
 	isHere: (userId: string) => boolean;
-	isAlone: () => boolean;
 	onPresence: (handler: () => void) => () => void;
 }
 
@@ -114,7 +94,9 @@ export async function connectRoom(
 		return new Promise(() => {});
 	}
 
-	const { joinRoom, roles } = await import("trystero");
+	const { joinRoom, roles } = await import("trystero").catch(() => {
+		throw new RoomFailed("no-relay");
+	});
 	signal.throwIfAborted();
 
 	let room: Room | undefined;
@@ -149,12 +131,13 @@ export async function connectRoom(
 		validate: (profile) => profile === null || isProfile(profile),
 	});
 
-	const isAlone = () => Object.keys(getUsers()).length === 0;
+	const isHere = (userId: string) => userId in getUsers();
 	room.onError(({ code, message }) => {
 		const failure = PROBLEMS[code];
 		if (!failure) console.warn(`Room: ${message}`);
-		// Those inside also hear about it when someone else is turned away
-		else if (failure !== "full" || isAlone()) onProblem(failure);
+		// Those inside also hear about it when someone else cannot get in
+		else if (failure === "no-relay" || !isHere(hostOf(roomId)))
+			onProblem(failure);
 	});
 
 	const self = await room.getSelf().catch(() => {
@@ -172,8 +155,7 @@ export async function connectRoom(
 		isHost: self.isAdmin,
 		game,
 		profiles,
-		isHere: (userId) => userId in getUsers(),
-		isAlone,
+		isHere,
 		onPresence(handler) {
 			const offs = [onUserJoin(handler), onUserLeave(handler)];
 			return () => {

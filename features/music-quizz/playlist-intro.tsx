@@ -22,6 +22,8 @@ interface PlaylistIntroProps {
 	/** The cover moves once there is something to wait for. */
 	playing: boolean;
 	text: React.ReactNode;
+	/** For a screen that changes by itself: its text is read out loud. */
+	titleRef?: React.Ref<HTMLHeadingElement>;
 	children?: React.ReactNode;
 }
 
@@ -30,6 +32,7 @@ const PlaylistIntro = ({
 	playlist,
 	playing,
 	text,
+	titleRef,
 	children,
 }: PlaylistIntroProps) => (
 	<section className="flex flex-1 flex-col justify-center gap-6 py-4 lg:flex-row lg:items-center lg:gap-16 lg:py-8">
@@ -45,10 +48,17 @@ const PlaylistIntro = ({
 			/>
 		</ViewTransition>
 		<div className="max-w-xl">
-			<h1 className="headline break-words text-4xl lg:text-7xl">
+			<h1
+				ref={titleRef}
+				tabIndex={titleRef ? -1 : undefined}
+				className="headline break-words text-4xl outline-none lg:text-7xl"
+			>
 				{playlist.name}
 			</h1>
-			<p className="mt-3 text-pretty text-lg text-muted-foreground lg:mt-5 lg:text-xl">
+			<p
+				role={titleRef ? "status" : undefined}
+				className="mt-3 text-pretty text-lg text-muted-foreground lg:mt-5 lg:text-xl"
+			>
 				{text}
 			</p>
 			{children}

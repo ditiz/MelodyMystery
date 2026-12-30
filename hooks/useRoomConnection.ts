@@ -3,9 +3,9 @@ import {
 	connectRoom,
 	type RoomConnection,
 	RoomFailed,
-	type RoomFailure,
 	type RoomTarget,
 } from "@/lib/room-connection";
+import { addProblem, findFailure, type RoomFailure } from "@/lib/room-failure";
 
 const LOOKING_TIMEOUT = 20_000;
 
@@ -38,22 +38,28 @@ export function useRoomConnection(target: RoomTarget) {
 
 	useEffect(() => {
 		const life = new AbortController();
-		connectRoom(target, life.signal, setProblem).then(
-			setConnection,
-			(error: unknown) => {
-				if (life.signal.aborted) return;
-				console.warn(error);
-				setProblem(error instanceof RoomFailed ? error.reason : "unsupported");
-			},
-		);
+		connectRoom(target, life.signal, (next) =>
+			setProblem((current) => addProblem(current, next)),
+		).then(setConnection, (error: unknown) => {
+			if (life.signal.aborted) return;
+			console.warn(error);
+			setProblem(error instanceof RoomFailed ? error.reason : "unsupported");
+		});
 		return () => {
 			life.abort();
 			setConnection(null);
 		};
 	}, [target]);
 
-	// Someone got through: what went wrong before is over
-	useEffect(() => connection?.onPresence(() => setProblem(null)), [connection]);
+	// They got through: what went wrong before is over
+	useEffect(
+		() =>
+			connection?.onPresence(() => {
+				if (connection.isHost || connection.isHere(connection.hostId))
+					setProblem(null);
+			}),
+		[connection],
+	);
 
 	const game = useSyncExternalStore(
 		connection?.game.onChange ?? NOTHING_TO_HEAR,
@@ -70,20 +76,18 @@ export function useRoomConnection(target: RoomTarget) {
 
 	const isLate = useIsLate(!isHostHere || !game, LOOKING_TIMEOUT);
 
-	const findFailure = (): RoomFailure | null => {
-		if (!connection || connection.isHost) return problem;
-		if (isHostHere) return !game && isLate ? "wrong-clock" : null;
-		// It can be the link with another player: the host may still come
-		if (problem && problem !== "no-direct-link") return problem;
-		return isLate ? (problem ?? "not-found") : null;
-	};
-
 	return {
 		connection,
 		/** The last one received: the host may be gone. */
 		game,
 		isHostHere,
 		/** What to tell the player. It goes away if the others are reached. */
-		failure: findFailure(),
+		failure: findFailure({
+			isHost: !!connection?.isHost,
+			isHostHere,
+			hasGame: !!game,
+			isLate: !!connection && isLate,
+			problem,
+		}),
 	};
 }

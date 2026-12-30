@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Loader from "@/components/ui/Loader";
 import DeezerCredit from "@/features/music-quizz/deezer-credit";
@@ -19,7 +19,7 @@ import { readRoomMemory, saveRoomMemory } from "@/lib/room-memory";
 import RoomForm, { PlaceToggle } from "./room-form";
 import RoomInvite from "./room-invite";
 import RoomPlayers from "./room-players";
-import { HOST_PROBLEMS, PROBLEMS, RoomNote } from "./room-problem";
+import { PROBLEMS, RoomNote } from "./room-problem";
 
 const RULES = "A song plays. Find its title among four, as fast as you can.";
 /** To be on the list of the host, once they are reached. */
@@ -28,7 +28,7 @@ const SEAT_TIMEOUT = 10_000;
 interface RoomScreenProps {
 	playlist: PlaylistRef & { name: string };
 	playing?: boolean;
-	text: React.ReactNode;
+	text: string;
 	children?: React.ReactNode;
 }
 
@@ -37,16 +37,32 @@ const RoomScreen = ({
 	playing = false,
 	text,
 	children,
-}: RoomScreenProps) => (
-	<article className="gutter flex flex-1 flex-col">
-		<div className="flex min-h-12 items-center justify-end">
-			{playlist.source === "deezer" ? <DeezerCredit /> : null}
-		</div>
-		<PlaylistIntro playlist={playlist} playing={playing} text={text}>
-			{children}
-		</PlaylistIntro>
-	</article>
-);
+}: RoomScreenProps) => {
+	const titleRef = useRef<HTMLHeadingElement>(null);
+
+	// The form that had the focus is gone: keyboards start from the top again
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new text is a new screen
+	useEffect(() => {
+		if (document.activeElement !== document.body) return;
+		titleRef.current?.focus({ preventScroll: true });
+	}, [text]);
+
+	return (
+		<article className="gutter flex flex-1 flex-col">
+			<div className="flex min-h-12 items-center justify-end">
+				{playlist.source === "deezer" ? <DeezerCredit /> : null}
+			</div>
+			<PlaylistIntro
+				playlist={playlist}
+				playing={playing}
+				text={text}
+				titleRef={titleRef}
+			>
+				{children}
+			</PlaylistIntro>
+		</article>
+	);
+};
 
 const PlayAlone = ({ playlist }: { playlist: PlaylistRef }) => (
 	<Button asChild size="lg" variant="secondary">
@@ -97,8 +113,10 @@ const JoinedRoom = ({
 	const { connection, game, isHostHere, failure } = useRoomConnection(target);
 	const roomId = connection?.roomId;
 	const isHost = !!connection?.isHost;
-	// The host who reloads the page is not asked again
-	const name = givenName ?? (isHost ? readRoomMemory().name || null : null);
+	// The host who reloads the page is not asked again. Only read once: another
+	// tab can change it, and a host with a new name opens the game again.
+	const [lastName] = useState(() => readRoomMemory().name || null);
+	const name = givenName ?? (isHost ? lastName : null);
 
 	const { change } = useRoomHost(connection, name, playlist.name);
 
@@ -122,8 +140,8 @@ const JoinedRoom = ({
 	const shown = { ...playlist, name: game?.playlistName ?? playlist.name };
 	const hostName = game?.players[0].name;
 
-	// The host stays in the room, whatever happens to the others
-	if (failure && !isHost && !(name && game)) {
+	// Those who are in stay there, and see it above the players
+	if (failure && !isHost && !isSeated) {
 		return (
 			<RoomScreen playlist={shown} text={PROBLEMS[failure]}>
 				<div className="mt-6 flex flex-wrap gap-3 lg:mt-9">
@@ -144,7 +162,7 @@ const JoinedRoom = ({
 		);
 	}
 
-	if (!connection || !game || (!isHostHere && !name)) {
+	if (!connection || !game || (name && !isHostHere && !isSeated)) {
 		return (
 			<RoomScreen
 				playlist={shown}
@@ -177,7 +195,6 @@ const JoinedRoom = ({
 		saveRoomMemory({ speakers });
 		change((current) => changeSpeakers(current, speakers));
 	};
-	const hostProblem = isHost && failure ? HOST_PROBLEMS[failure] : null;
 
 	return (
 		<RoomScreen
@@ -194,10 +211,8 @@ const JoinedRoom = ({
 			}
 		>
 			<div className="mt-6 flex flex-col gap-7 lg:mt-9">
-				{hostProblem ? (
-					<RoomNote onRetry={failure === "no-relay" ? retry : undefined}>
-						{hostProblem}
-					</RoomNote>
+				{isHost && failure ? (
+					<RoomNote onRetry={retry}>{PROBLEMS[failure]}</RoomNote>
 				) : null}
 				{!isHostHere ? (
 					<RoomNote onRetry={retry}>

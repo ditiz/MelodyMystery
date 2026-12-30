@@ -28,8 +28,17 @@ export interface RoomGame {
 export const MAX_PLAYERS = 8;
 export const MAX_NAME = 20;
 
-export const cleanName = (text: string) =>
-	[...text.trim().replace(/\s+/g, " ")].slice(0, MAX_NAME).join("").trim();
+/** They turn the text around the name upside down. */
+const DIRECTIONS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+/** Spaces, joiners and blank letters are not. */
+const VISIBLE = /[^\s\p{C}\p{M}\u115f\u1160\u2800\u3164\uffa0]/u;
+
+/** Empty when nothing of it can be seen. */
+export function cleanName(text: string) {
+	const line = text.replace(DIRECTIONS, "").replace(/[\s\p{Cc}]+/gu, " ");
+	const name = [...line.trim()].slice(0, MAX_NAME).join("").trim();
+	return VISIBLE.test(name) ? name : "";
+}
 
 /** Profiles come from the browsers of others, who can send anything. */
 export function isProfile(value: unknown): value is Profile {

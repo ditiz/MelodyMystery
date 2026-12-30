@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { MAX_PLAYERS } from "@/lib/room";
-import type { RoomFailure } from "@/lib/room-connection";
+import type { RoomFailure } from "@/lib/room-failure";
 
 export const PROBLEMS: Record<RoomFailure, string> = {
 	"broken-link": "This link is not complete. Ask for it again.",
@@ -18,16 +18,9 @@ export const PROBLEMS: Record<RoomFailure, string> = {
 	"not-found": "Nobody answers. The host may have closed the page.",
 };
 
-/** The host is told about someone who could not get in. */
-export const HOST_PROBLEMS: Partial<Record<RoomFailure, string>> = {
-	"no-relay": PROBLEMS["no-relay"],
-	"no-direct-link":
-		"Someone cannot get in: their network or yours refuses direct links between players. Another network may work: Wi-Fi instead of mobile data, or the reverse.",
-};
-
 interface RoomNoteProps {
 	children: React.ReactNode;
-	onRetry?: () => void;
+	onRetry: () => void;
 }
 
 /** Something is wrong, and the rest of the screen stays there. */
@@ -37,14 +30,12 @@ export const RoomNote = ({ children, onRetry }: RoomNoteProps) => (
 		className="fade-in slide-in-from-top-2 flex animate-in flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-3xl bg-coral px-6 py-3 font-semibold text-ink"
 	>
 		<p className="min-w-0 flex-1 basis-60 text-pretty">{children}</p>
-		{onRetry ? (
-			<Button
-				variant="ghost"
-				className="-mr-3 bg-ink/12 hover:bg-ink/20"
-				onClick={onRetry}
-			>
-				Try again
-			</Button>
-		) : null}
+		<Button
+			variant="ghost"
+			className="-mr-3 bg-ink/12 hover:bg-ink/20"
+			onClick={onRetry}
+		>
+			Try again
+		</Button>
 	</div>
 );

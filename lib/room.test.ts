@@ -31,6 +31,21 @@ describe("cleanName", () => {
 	test("does not cut an emoji in half", () => {
 		expect(cleanName("🎵".repeat(50))).toBe("🎵".repeat(MAX_NAME));
 	});
+
+	test("removes what changes the direction of the text around", () => {
+		expect(cleanName("Jean \u202e Michel\u200f")).toBe("Jean Michel");
+	});
+
+	test("keeps the joiners that some languages and emojis need", () => {
+		expect(cleanName("👨‍👩‍👧")).toBe("👨‍👩‍👧");
+	});
+
+	test.each(["\u200b", "\u3164", "\u2800", "\u200d \u0007"])(
+		"has nothing left of a name that cannot be seen: %j",
+		(name) => {
+			expect(cleanName(name)).toBe("");
+		},
+	);
 });
 
 // They come from the browsers of others, who can send anything
@@ -48,6 +63,8 @@ describe("isProfile", () => {
 		{ name: "" },
 		{ name: "   " },
 		{ name: "a".repeat(MAX_NAME + 1) },
+		{ name: "\u3164" },
+		{ name: "\u202eaéL" },
 	])("refuses %p", (value) => {
 		expect(isProfile(value)).toBe(false);
 	});
