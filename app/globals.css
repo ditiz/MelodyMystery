@@ -192,7 +192,8 @@
 	border-radius: 0 1.75rem 1.75rem 0;
 	/* Half as far as when it stands: the round corners must stay in view */
 	translate: calc(-0.5 * var(--level)) 0;
-	transition: translate 500ms var(--ease-spring);
+	/* A spring would lift the cap off the song name for an instant */
+	transition: translate 600ms var(--ease-rise);
 }
 
 .pillar[data-beating="true"] .pillar-cap::before {
