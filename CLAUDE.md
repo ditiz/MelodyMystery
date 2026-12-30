@@ -31,7 +31,7 @@ Lefthook runs Biome and the tests before each commit. Next itself runs on Node 2
 
 There is no database and no environment variable. Everything runs in the browser except `app/api/deezer`.
 
-**A game** lives in `hooks/useQuizz.ts`: a small state machine (`loading`, `ready`, `searching`, `guessing`, `answered`) that shuffles the playlist, tries songs until one plays, and builds the choices. The rules (choices, score, where a song starts) are pure functions in `lib/quizz.ts`. Its state is local to the page, so leaving the page ends the game. Jotai atoms (`state/`) only hold what must survive a page change: score, number of rounds, errors shown on the home page, and the selected source.
+**A game** lives in `hooks/useQuizz.ts`: a small state machine (`loading`, `ready`, `searching`, `guessing`, `answered`) that shuffles the playlist, tries songs until one plays, and builds the choices. The rules (choices, score, where a song starts) are pure functions in `lib/quizz.ts`. Its state is local to the page, so leaving the page ends the game. Jotai atoms (`state/`) only hold what must survive a page change: the playlist and rounds of the last game (for the result page), number of rounds, errors shown on the home page, and the selected source.
 
 **Music sources** implement `SongPlayer` (`lib/song-player.ts`), and the game does not know which one it is using. `play()` must reject with a `PlaybackError`, whose reason decides what happens next: `refused` tries the next song, `autoplay` goes back to the Start button, `timeout` gives up after two in a row. To add a source: write its player, then follow the type errors from `MusicSource` in `lib/music-source.ts`, and extend `lib/playlist-link.ts` and `lib/playlist-history.ts`.
 
@@ -41,6 +41,13 @@ There is no database and no environment variable. Everything runs in the browser
 **Compatibility to keep:** YouTube games are at `/quizz/<id>` and Deezer ones at `/quizz/deezer/<id>`, because YouTube links were shared before Deezer existed. The history in `localStorage` is a `name:id;name:deezer/id` string that players already have in their browsers.
 
 **Styles:** Tailwind 4, with no config file: the theme is in `app/globals.css`. `components/ui` holds shadcn components built on the `radix-ui` package.
+
+**Design:** everything comes from the three pillars of the logo, seen as an equalizer.
+
+- _Lettering_ (`lib/lettering.ts`, `components/lettering.tsx`) sets words whose letters are bars of different heights: the title, the covers, the points, the score. It uses the width axis of the Anybody font so that strokes are not distorted, and `lib/lettering-metrics.json` so that the layout needs no measuring and works on the server. Run `uv run scripts/lettering-metrics.py` if the font ever changes. It is decorative: write the same text for screen readers next to it.
+- _Covers_ (`lib/cover.ts`) are drawn from the playlist id, so a playlist looks the same everywhere. Presets take turns instead: a test checks that neighbours differ in 2 and 4 columns.
+- _Pillars_ (`features/music-quizz/answers.tsx`, `.pillar` in `globals.css`) are the four answers. They stand on a wide screen and lie down on a narrow one. The text never moves, only the cap does.
+- _Pigments_ (`lib/pigments.ts`) are the four answer colors, always in that order, the same in both themes. Right and wrong are never told by color alone.
 
 ## Things to know
 

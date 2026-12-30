@@ -2,68 +2,66 @@
 	{
 		"id": "PLG7EWwhWrY25Q7RiWjWB20aiyPszZMlk5",
 		"name": "Metal",
-		"description": "Modern Metal | 2024 | Updatable Playlist"
+		"description": "Modern metal, updated regularly"
 	},
 	{
 		"id": "PLo3pNg0eiPc9QucHWnf-msi4iZZksjwP5",
 		"name": "Indie",
-		"description": "Best Chill Indie Songs: Top Indie & Alternative Indie Music (Playlist Updated in 2024)",
-		"size": 2
+		"description": "Chill indie and alternative songs"
 	},
 	{
 		"id": "PLyORnIW1xT6wFALM5dZlkFhOULbToFok3",
 		"name": "Rock",
-		"description": "Best Rock Songs of All Time"
+		"description": "The best rock songs of all time"
 	},
 	{
 		"id": "PLMC9KNkIncKvYin_USF1qoJQnIyMAfRxl",
 		"name": "Pop",
-		"description": "Best Pop Songs of All Time"
+		"description": "The best pop songs of all time"
 	},
 	{
 		"id": "PL9A1600EA18716662",
 		"name": "Daft Punk",
-		"description": "Best of Daft Punk"
+		"description": "The best of Daft Punk"
 	},
 	{
 		"id": "PL3QJxphXG1iCzpP9KcZU8EG5Z8O3HNb6X",
 		"name": "Metalcore",
-		"description": "Best of Metalcore (Updated Regularly)"
+		"description": "The best of metalcore, updated regularly"
 	},
 	{
 		"id": "PLnhjE0e7vZaRekYPAhmAwHL3NWwOsNcU7",
 		"name": "Anime Openings",
-		"description": "Best Anime Openings"
+		"description": "The best anime openings"
 	},
 	{
 		"id": "PL4BrNFx1j7E5p0FD0kFBtILUHH05EjjBI",
 		"name": "Pop Punk",
-		"description": "A collection of pop-punk music from the 1990's and early 2000's. A mixed playlist including all the greatest pop punk anthems, with a mix of rock and grunge songs!",
-		"size": 2
+		"description": "Anthems of the 1990s and early 2000s, with some rock and grunge"
 	},
 	{
 		"id": "PLbehTsDXEdSfNa_fj0-Lngk_moi1zG_dM",
-		"name": "Carton Songs",
-		"description": "Best Cartoon Songs"
+		"name": "Cartoon Songs",
+		"description": "The best cartoon songs"
 	},
 	{
 		"id": "PLTo6svdhIL1cxS4ffGueFpVCF756ip-ab",
 		"name": "TikTok Songs",
-		"description": "Best TikTok Songs of 2024"
+		"description": "The best TikTok songs of 2024"
 	},
 	{
 		"id": "PLhQCJTkrHOwSX8LUnIMgaTq3chP1tiTut",
 		"name": "Best Metal Songs",
-		"description": "100 Best Metal Songs of all time"
+		"description": "The 100 best metal songs of all time"
 	},
 	{
 		"id": "PLm1WqxbDXbNCHPH-IXRW0HUacK-xzBr6L",
 		"name": "French Songs",
-		"description": "The Most Beautiful & Famous French Songs"
+		"description": "The most beautiful and famous French songs"
 	},
 	{
 		"id": "PL15B1E77BB5708555",
-		"name": "Youtube Most Viewed",
-		"description": "Most Viewed Songs On Youtube"
+		"name": "YouTube Most Viewed",
+		"description": "The most viewed songs on YouTube"
 	}
 ]

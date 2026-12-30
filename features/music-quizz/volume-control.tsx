@@ -1,11 +1,5 @@
-import { Volume1, Volume2 } from "lucide-react";
+import { Volume1, Volume2, VolumeX } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 
 interface VolumeControlProps {
@@ -15,6 +9,7 @@ interface VolumeControlProps {
 
 const VolumeControl = ({ defaultVolume, onChange }: VolumeControlProps) => {
 	const [volume, setVolume] = useState(defaultVolume);
+	const Icon = volume === 0 ? VolumeX : volume > 50 ? Volume2 : Volume1;
 
 	const handleVolumeChange = ([newVolume]: number[]) => {
 		setVolume(newVolume);
@@ -22,27 +17,17 @@ const VolumeControl = ({ defaultVolume, onChange }: VolumeControlProps) => {
 	};
 
 	return (
-		<Popover>
-			<PopoverTrigger asChild>
-				<Button
-					variant="ghost"
-					className="text-muted-foreground"
-					aria-label="Volume"
-				>
-					{volume > 50 ? <Volume2 /> : <Volume1 />}
-				</Button>
-			</PopoverTrigger>
-
-			<PopoverContent>
-				<Slider
-					value={[volume]}
-					max={100}
-					min={0}
-					onValueChange={handleVolumeChange}
-				/>
-				<span>{volume}</span>
-			</PopoverContent>
-		</Popover>
+		<div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+			<Icon className="size-5 shrink-0 text-muted-foreground" />
+			<Slider
+				aria-label="Volume"
+				className="w-16 min-w-8 shrink sm:w-32"
+				value={[volume]}
+				max={100}
+				min={0}
+				onValueChange={handleVolumeChange}
+			/>
+		</div>
 	);
 };
 

@@ -17,13 +17,13 @@ const SourceToggle = () => {
 			value={source}
 			// Clicking the selected one would otherwise unselect it
 			onValueChange={(value) => value && setSource(value as MusicSource)}
-			className="grid grid-cols-2 gap-1 rounded-md bg-secondary p-1"
+			className="flex h-11 rounded-full bg-secondary p-1"
 		>
 			{SOURCES.map(([value, label]) => (
 				<ToggleGroup.Item
 					key={value}
 					value={value}
-					className="rounded-sm px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-xs"
+					className="rounded-full px-4 font-semibold text-muted-foreground transition-colors hover:text-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
 				>
 					{label}
 				</ToggleGroup.Item>

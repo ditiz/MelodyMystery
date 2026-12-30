@@ -3,9 +3,8 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import ListItem from "@/components/custom/list-item";
+import Cover from "@/components/cover";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { playlistPath, SOURCE_LABELS } from "@/lib/music-source";
 import {
 	deleteFromHistory,
@@ -19,42 +18,44 @@ const PlaylistHistory = () => {
 	// localStorage does not exist while rendering on the server
 	useEffect(() => setPlaylists(getHistory()), []);
 
-	if (!playlists.length) {
-		return null;
-	}
+	if (!playlists.length) return null;
 
 	return (
-		<Card className="dark:bg-slate-900 bg-white">
-			<CardHeader>
-				<h2 className="text-2xl font-bold pb-2">History</h2>
-			</CardHeader>
-
-			<CardContent>
-				<ul className="flex flex-col gap-4">
-					{playlists.toReversed().map((playlist) => (
-						<ListItem key={playlistPath(playlist)}>
-							<Link
-								href={playlistPath(playlist)}
-								className="w-10/12 break-words"
-							>
-								{playlist.name}{" "}
-								<small className="text-muted-foreground">
+		<section>
+			<h2 className="headline mb-6 text-3xl lg:text-4xl">Played before</h2>
+			<ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+				{playlists.toReversed().map((playlist) => (
+					<li
+						key={playlistPath(playlist)}
+						className="flex items-center gap-2 bg-card pr-2 transition-colors focus-within:bg-secondary hover:bg-secondary"
+					>
+						<Link
+							href={playlistPath(playlist)}
+							className="flex min-w-0 flex-1 items-center gap-4"
+						>
+							<Cover playlist={playlist} className="w-20 shrink-0" />
+							<span className="min-w-0">
+								<span className="block truncate font-semibold">
+									{playlist.name}
+								</span>
+								<span className="text-muted-foreground text-sm">
 									{SOURCE_LABELS[playlist.source]}
-								</small>
-							</Link>
-							<Button
-								variant="ghost"
-								size="icon"
-								aria-label={`Remove ${playlist.name} from history`}
-								onClick={() => setPlaylists(deleteFromHistory(playlist))}
-							>
-								<X />
-							</Button>
-						</ListItem>
-					))}
-				</ul>
-			</CardContent>
-		</Card>
+								</span>
+							</span>
+						</Link>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label={`Remove ${playlist.name} from history`}
+							onClick={() => setPlaylists(deleteFromHistory(playlist))}
+						>
+							<X />
+						</Button>
+					</li>
+				))}
+			</ul>
+		</section>
 	);
 };
 

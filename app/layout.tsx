@@ -1,18 +1,31 @@
-import type { Metadata } from "next";
-import { Lexend, Lexend_Exa } from "next/font/google";
-import Image from "next/image";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
+import { Anybody, Lexend } from "next/font/google";
+import SiteHeader from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
-import { ModeToggle } from "@/components/ui/mode-toggle";
+import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const lexend = Lexend({ subsets: ["latin"] });
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
 
-const lexendExa = Lexend_Exa({ subsets: ["latin"] });
+const anybody = Anybody({
+	subsets: ["latin"],
+	axes: ["wdth"],
+	variable: "--font-anybody",
+	// Another font would not fit the columns: better nothing for an instant
+	display: "block",
+	adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
 	title: "Melody Mystery",
 	description: "Guess the song from your YouTube or Deezer playlists",
+};
+
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#f1edf9" },
+		{ media: "(prefers-color-scheme: dark)", color: "#17111f" },
+	],
 };
 
 export default function RootLayout({
@@ -21,44 +34,20 @@ export default function RootLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<html lang="en" suppressHydrationWarning>
-			<body className={`${lexend.className} min-h-screen`}>
+		<html
+			lang="en"
+			suppressHydrationWarning
+			className={cn(lexend.variable, anybody.variable)}
+		>
+			<body className="flex min-h-dvh flex-col">
 				<ThemeProvider
 					attribute="class"
 					defaultTheme="system"
 					enableSystem
 					disableTransitionOnChange
 				>
-					<div className="relative h-full w-full">
-						<div
-							className="fixed top-[-75%] md:left-[20%] h-[1000px] w-[1000px] 
-								rounded-full blur-[150px] opacity-50 bg-conic-gradient animate-spin-slow"
-						/>
-						<header className="relative">
-							<nav>
-								<ul className="w-full flex items-center justify-around p-2">
-									<li>
-										<Link href={"/"} className="flex gap-2">
-											<Image
-												src="/logo.svg"
-												alt="logo"
-												width={25}
-												height={25}
-											/>
-											<h1 className={`${lexendExa.className}`}>
-												Melody Mystery
-											</h1>
-										</Link>
-									</li>
-									<li>
-										<ModeToggle />
-									</li>
-								</ul>
-							</nav>
-						</header>
-
-						<main className="relative">{children}</main>
-					</div>
+					<SiteHeader />
+					<main className="flex flex-1 flex-col">{children}</main>
 				</ThemeProvider>
 			</body>
 		</html>

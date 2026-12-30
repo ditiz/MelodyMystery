@@ -1,21 +1,24 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import SourceToggle from "@/components/custom/source-toggle";
-import PlaylistPresetList from "@/features/playlist-presets/playlist-preset-list";
+import { Button } from "@/components/ui/button";
+import PresetWall from "@/features/playlist-presets/preset-wall";
 
 export default function PlaylistPresets() {
 	return (
-		<article className="mx-4 md:mx-24 grid gap-6">
-			<section className="flex flex-wrap gap-4 items-center justify-between">
-				<div className="flex gap-2 items-center">
-					<Link href="/" className="flex gap-2" aria-label="Back to home">
-						<ArrowLeft className="size-6 mb-2" />
-					</Link>
-					<h2 className="text-2xl font-bold pb-2">Playlist Presets</h2>
+		<div className="gutter pt-6 pb-20 lg:pt-10">
+			<div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 lg:mb-10">
+				<div className="flex items-center gap-3">
+					<Button asChild variant="secondary" size="icon">
+						<Link href="/" aria-label="Back to home">
+							<ArrowLeft />
+						</Link>
+					</Button>
+					<h1 className="headline text-4xl lg:text-6xl">All playlists</h1>
 				</div>
 				<SourceToggle />
-			</section>
-			<PlaylistPresetList />
-		</article>
+			</div>
+			<PresetWall />
+		</div>
 	);
 }

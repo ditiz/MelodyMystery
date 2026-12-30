@@ -1,37 +1,37 @@
 import { useAtom } from "jotai";
-import { AlertCircle, X } from "lucide-react";
-import { Alert } from "@/components/ui/alert";
+import { X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { errorsAtom } from "@/state/music-quizz";
 
 const ErrorMessages = () => {
 	const [errors, setErrors] = useAtom(errorsAtom);
+	const lastRef = useRef<HTMLDivElement>(null);
 
-	if (!errors.length) return null;
+	// It may be under the fold, on a phone back from a game that failed
+	useEffect(() => {
+		if (errors.length) lastRef.current?.scrollIntoView({ block: "nearest" });
+	}, [errors]);
 
-	return (
-		<div className="flex flex-col gap-4">
-			{errors.map((err) => (
-				<Alert key={err.message} variant={err.type} className="pr-11 relative">
-					<AlertCircle className="h-4 w-4" />
-
-					<span>{err.message}</span>
-
-					<div>
-						<Button
-							variant={"ghost"}
-							color={err.type === "destructive" ? "red" : undefined}
-							size={"icon"}
-							className="absolute right-0 top-0"
-							onClick={() => setErrors((e) => e.filter((e) => e !== err))}
-						>
-							{<X />}
-						</Button>
-					</div>
-				</Alert>
-			))}
+	return errors.map((error) => (
+		<div
+			key={error.message}
+			ref={lastRef}
+			role="alert"
+			className="fade-in slide-in-from-top-2 flex scroll-m-4 animate-in items-center justify-between gap-4 rounded-3xl bg-coral py-1.5 pr-1.5 pl-6 font-semibold text-ink"
+		>
+			{error.message}
+			<Button
+				variant="ghost"
+				size="icon"
+				className="hover:bg-ink/15"
+				aria-label="Dismiss"
+				onClick={() => setErrors((all) => all.filter((e) => e !== error))}
+			>
+				<X />
+			</Button>
 		</div>
-	);
+	));
 };
 
 export default ErrorMessages;

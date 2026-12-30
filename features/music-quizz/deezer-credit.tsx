@@ -6,22 +6,22 @@ const DeezerCredit = () => (
 		href="https://www.deezer.com"
 		target="_blank"
 		rel="noopener"
-		className="mt-6 flex items-center gap-2 text-sm text-muted-foreground"
+		className="flex shrink-0 items-center gap-2 rounded-sm text-muted-foreground text-sm"
 	>
-		Music previews by
+		<span className="max-lg:sr-only">Music previews by</span>
 		<Image
 			src="/deezer-black.svg"
 			alt="Deezer"
-			width={107}
-			height={30}
-			className="dark:hidden"
+			width={92}
+			height={26}
+			className="h-auto w-20 sm:w-23 dark:hidden"
 		/>
 		<Image
 			src="/deezer-white.svg"
 			alt="Deezer"
-			width={107}
-			height={30}
-			className="hidden dark:block"
+			width={92}
+			height={26}
+			className="hidden h-auto w-20 sm:w-23 dark:block"
 		/>
 	</a>
 );

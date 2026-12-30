@@ -5,6 +5,7 @@ import {
 	pickStart,
 	scoreFor,
 	shuffle,
+	stepRounds,
 } from "./quizz";
 
 const ids = ["a", "b", "c", "d", "e", "f"];
@@ -41,6 +42,16 @@ test("scoreFor loses one point per second and never goes negative", () => {
 	expect(scoreFor(0)).toBe(100);
 	expect(scoreFor(12_000)).toBe(88);
 	expect(scoreFor(500_000)).toBe(0);
+});
+
+test("stepRounds goes from one multiple of 5 to the next", () => {
+	expect(stepRounds(10, 1)).toBe(15);
+	expect(stepRounds(10, -1)).toBe(5);
+	expect(stepRounds(12, 1)).toBe(15);
+	expect(stepRounds(12, -1)).toBe(10);
+	expect(stepRounds(5, -1)).toBe(1);
+	expect(stepRounds(1, -1)).toBe(1);
+	expect(stepRounds(1, 1)).toBe(5);
 });
 
 describe("buildChoices", () => {

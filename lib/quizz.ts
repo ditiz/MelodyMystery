@@ -3,7 +3,16 @@ export interface Choice {
 	title: string;
 }
 
+/** What is left of a round once it has been played. */
+export interface RoundResult {
+	/** Title of the song that was playing. */
+	title: string;
+	correct: boolean;
+	points: number;
+}
+
 export const NB_CHOICES = 4;
+export const MAX_POINTS = 100;
 
 /** Seconds of music a player should get before the video runs out. */
 const MIN_CLIP = 30;
@@ -38,7 +47,15 @@ export const hasEnoughLeft = (position: number, duration: number) =>
 
 /** 100 points, minus one per second spent listening. */
 export const scoreFor = (elapsedMs: number) =>
-	Math.max(0, Math.round(100 - elapsedMs / 1000));
+	Math.max(0, Math.round(MAX_POINTS - elapsedMs / 1000));
+
+const ROUNDS_STEP = 5;
+
+/** The next multiple of 5 in a direction, and never less than one round. */
+export const stepRounds = (nbRound: number, direction: 1 | -1) =>
+	direction === 1
+		? (Math.floor(nbRound / ROUNDS_STEP) + 1) * ROUNDS_STEP
+		: Math.max(1, (Math.ceil(nbRound / ROUNDS_STEP) - 1) * ROUNDS_STEP);
 
 /**
  * The answer plus three other songs of the playlist, in random order. Songs

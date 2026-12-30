@@ -1,13 +1,14 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import Loader from "@/components/ui/Loader";
+import { useEffect } from "react";
 import { DEFAULT_VOLUME, useQuizz } from "@/hooks/useQuizz";
 import type { MusicSource } from "@/lib/music-source";
-import Choices from "./choices";
+import Answers from "./answers";
 import DeezerCredit from "./deezer-credit";
-import DisplayScore from "./display-score";
-import Result from "./result";
+import GameIntro from "./game-intro";
+import GameProgress from "./game-progress";
+import NextButton from "./next-button";
+import Readout from "./readout";
 import VolumeControl from "./volume-control";
 
 interface MusicQuizzProps {
@@ -17,45 +18,56 @@ interface MusicQuizzProps {
 
 const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 	const quizz = useQuizz({ source, id: playlistId });
-	const { phase, question, choiceId } = quizz;
+	const { phase, question, choiceId, answer } = quizz;
+	const isWaiting = phase === "loading" || phase === "ready";
+
+	// The answers are numbered: 1 to 4 on the keyboard
+	useEffect(() => {
+		if (phase !== "guessing" || !question) return;
+
+		const handleKey = (event: KeyboardEvent) => {
+			if (event.metaKey || event.ctrlKey || event.altKey) return;
+			const choice = question.choices[Number(event.key) - 1];
+			if (choice) answer(choice.id);
+		};
+		window.addEventListener("keydown", handleKey);
+		return () => window.removeEventListener("keydown", handleKey);
+	});
 
 	return (
-		<article className="flex min-h-screen flex-col items-center gap-6 p-2 lg:p-24">
-			{phase !== "loading" ? (
-				<section className="flex gap-6 items-center">
-					<DisplayScore round={quizz.round} nbRound={quizz.nbRound} />
-					<VolumeControl
-						defaultVolume={DEFAULT_VOLUME}
-						onChange={quizz.setVolume}
-					/>
-				</section>
-			) : null}
-
-			{phase === "loading" || phase === "searching" ? (
-				<Loader className="h-16 w-16" />
-			) : null}
-
-			{question ? (
-				<Choices
-					choices={question.choices}
-					answerId={question.answerId}
-					choiceId={choiceId}
-					onChoose={quizz.answer}
+		<article className="gutter flex flex-1 flex-col">
+			<div className="flex min-h-12 items-center justify-between gap-3 sm:gap-4 lg:gap-8">
+				<GameProgress round={quizz.round} nbRound={quizz.nbRound} />
+				{source === "deezer" ? <DeezerCredit /> : null}
+				<VolumeControl
+					defaultVolume={DEFAULT_VOLUME}
+					onChange={quizz.setVolume}
 				/>
-			) : null}
+			</div>
 
-			{question && choiceId ? (
-				<Result
-					choices={question.choices}
-					answerId={question.answerId}
-					choiceId={choiceId}
+			{isWaiting ? (
+				<GameIntro
+					playlist={{ source, id: playlistId }}
+					nbRound={quizz.nbRound}
+					isLoading={phase === "loading"}
+					isResuming={quizz.round > 1}
+					onStart={quizz.start}
 				/>
-			) : null}
-
-			{phase === "ready" ? <Button onClick={quizz.start}>Start</Button> : null}
-			{phase === "answered" ? <Button onClick={quizz.next}>Next</Button> : null}
-
-			{source === "deezer" ? <DeezerCredit /> : null}
+			) : (
+				<div className="flex flex-1 flex-col gap-4 pb-4 lg:grid lg:grid-cols-[1fr_auto] lg:grid-rows-[auto_1fr] lg:gap-6 lg:pb-0">
+					<Readout question={question} choiceId={choiceId} />
+					{/* Its room is kept, or the answers would move under the finger */}
+					<div className="pointer-events-none min-h-14 self-end *:pointer-events-auto max-lg:sticky max-lg:bottom-4 max-lg:z-10 max-lg:order-last max-lg:self-stretch">
+						{choiceId ? (
+							<NextButton
+								isLast={quizz.round >= quizz.nbRound}
+								onClick={quizz.next}
+							/>
+						) : null}
+					</div>
+					<Answers question={question} choiceId={choiceId} onChoose={answer} />
+				</div>
+			)}
 
 			{/* The title and the video would give the answer away */}
 			<div ref={quizz.containerRef} className="hidden" />

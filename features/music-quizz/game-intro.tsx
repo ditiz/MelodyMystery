@@ -1,0 +1,84 @@
+import { useEffect, useState, ViewTransition } from "react";
+import Cover from "@/components/cover";
+import { Button } from "@/components/ui/button";
+import Loader from "@/components/ui/Loader";
+import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
+import { getHistory } from "@/lib/playlist-history";
+import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
+
+/** Presets have a name, and so do the playlists already played here. */
+function usePlaylistName({ source, id }: PlaylistRef) {
+	const preset = PLAYLIST_PRESETS[source].find((p) => p.id === id)?.name;
+	const [saved, setSaved] = useState<string>();
+
+	useEffect(() => {
+		const entry = getHistory().find((e) => e.source === source && e.id === id);
+		setSaved(entry?.name);
+	}, [source, id]);
+
+	return preset ?? saved ?? "Mystery playlist";
+}
+
+interface GameIntroProps {
+	playlist: PlaylistRef;
+	nbRound: number;
+	isLoading: boolean;
+	isResuming: boolean;
+	onStart: () => void;
+}
+
+const GameIntro = ({
+	playlist,
+	nbRound,
+	isLoading,
+	isResuming,
+	onStart,
+}: GameIntroProps) => {
+	const name = usePlaylistName(playlist);
+	const rounds = nbRound === 1 ? "1 round" : `${nbRound} rounds`;
+
+	return (
+		<section className="flex flex-1 flex-col justify-center gap-8 py-8 lg:flex-row lg:items-center lg:gap-16">
+			<ViewTransition
+				name={`cover-${playlist.source}-${playlist.id}`}
+				share="cover"
+				default="none"
+			>
+				<Cover
+					playlist={{ ...playlist, name }}
+					playing={!isLoading}
+					className="w-full max-w-[min(30rem,60dvh)] max-lg:max-w-72"
+				/>
+			</ViewTransition>
+			<div className="max-w-xl">
+				<h1 className="headline break-words text-4xl lg:text-7xl">{name}</h1>
+				<p className="mt-3 text-pretty text-lg text-muted-foreground lg:mt-5 lg:text-xl">
+					{rounds}, music from {SOURCE_LABELS[playlist.source]}.
+					<span className="max-lg:hidden">
+						{" "}
+						Answer with the mouse or keys 1 to 4.
+					</span>
+				</p>
+				<Button
+					size="lg"
+					variant={isLoading ? "secondary" : "highlight"}
+					className="mt-7 min-w-44 disabled:opacity-100 lg:mt-10"
+					disabled={isLoading}
+					onClick={onStart}
+				>
+					{isLoading ? (
+						<>
+							<Loader /> Loading
+						</>
+					) : isResuming ? (
+						"Keep playing"
+					) : (
+						"Start"
+					)}
+				</Button>
+			</div>
+		</section>
+	);
+};
+
+export default GameIntro;

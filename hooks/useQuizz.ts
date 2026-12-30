@@ -6,7 +6,12 @@ import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { buildChoices, type Choice, scoreFor, shuffle } from "@/lib/quizz";
 import { PlaybackError, type SongPlayer } from "@/lib/song-player";
 import { createYoutubePlayer } from "@/lib/youtube-player";
-import { errorsAtom, nbRoundAtom, scoreAtom } from "@/state/music-quizz";
+import {
+	errorsAtom,
+	nbRoundAtom,
+	playlistAtom,
+	roundsAtom,
+} from "@/state/music-quizz";
 
 export const DEFAULT_VOLUME = 50;
 
@@ -26,7 +31,7 @@ export type QuizzPhase =
 	| "guessing"
 	| "answered";
 
-interface Question {
+export interface Question {
 	answerId: string;
 	choices: Choice[];
 	startedAt: number;
@@ -35,7 +40,8 @@ interface Question {
 export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const router = useRouter();
 	const nbRound = useAtomValue(nbRoundAtom);
-	const setScore = useSetAtom(scoreAtom);
+	const setPlaylist = useSetAtom(playlistAtom);
+	const setRounds = useSetAtom(roundsAtom);
 	const setErrors = useSetAtom(errorsAtom);
 
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -80,7 +86,8 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 			setPhase("ready");
 		};
 
-		setScore(0);
+		setPlaylist({ source, id: playlistId });
+		setRounds([]);
 		setErrors([]);
 		setup().catch((error: Error) => {
 			if (!left) quit(error.message);
@@ -92,7 +99,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 			player?.destroy();
 			container.replaceChildren();
 		};
-	}, [source, playlistId, quit, setErrors, setScore]);
+	}, [source, playlistId, quit, setErrors, setPlaylist, setRounds]);
 
 	/** Go through the shuffled playlist until a song plays. */
 	const playNextSong = async () => {
@@ -161,12 +168,14 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const answer = (id: string) => {
 		if (phase !== "guessing" || !question) return;
 
+		const correct = id === question.answerId;
+		const title =
+			question.choices.find((c) => c.id === question.answerId)?.title ?? "";
+		const points = correct ? scoreFor(Date.now() - question.startedAt) : 0;
+
 		setChoiceId(id);
 		setPhase("answered");
-		if (id === question.answerId) {
-			const points = scoreFor(Date.now() - question.startedAt);
-			setScore((score) => score + points);
-		}
+		setRounds((rounds) => [...rounds, { title, correct, points }]);
 	};
 
 	const next = () => {

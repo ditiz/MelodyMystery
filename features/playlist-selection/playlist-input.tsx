@@ -4,13 +4,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardFooter,
-	CardHeader,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import Loader from "@/components/ui/Loader";
 import {
 	type PlaylistRef,
 	playlistPath,
@@ -20,7 +14,8 @@ import { addToHistory } from "@/lib/playlist-history";
 import { isDeezerShareLink, parsePlaylistLink } from "@/lib/playlist-link";
 import { errorsAtom } from "@/state/music-quizz";
 import { musicSourceAtom } from "@/state/music-source";
-import LabelInputPlaylistId from "./label-input-playlist-id";
+import ErrorMessages from "./errors-message";
+import PlaylistLinkHelp from "./playlist-link-help";
 
 /** Share links hide the playlist behind a redirect only the server can read. */
 async function openShareLink(link: string): Promise<PlaylistRef | null> {
@@ -39,10 +34,13 @@ const PlaylistInput = () => {
 
 	const [playlistUrl, setPlaylistUrl] = useState("");
 	const [playlistName, setPlaylistName] = useState("");
+	const [isOpening, setIsOpening] = useState(false);
 
 	const router = useRouter();
 
-	const handleStart = async () => {
+	const handleSubmit = async (event: React.FormEvent) => {
+		event.preventDefault();
+		setIsOpening(true);
 		const playlist = isDeezerShareLink(playlistUrl)
 			? await openShareLink(playlistUrl)
 			: parsePlaylistLink(playlistUrl, source);
@@ -54,6 +52,7 @@ const PlaylistInput = () => {
 					message: `This is not a ${SOURCE_LABELS[source]} playlist link or id`,
 				},
 			]);
+			setIsOpening(false);
 			return;
 		}
 
@@ -65,39 +64,55 @@ const PlaylistInput = () => {
 	};
 
 	return (
-		<article className={"grid"}>
-			<Card className="grid gap-2 dark:bg-slate-900 bg-white">
-				<CardHeader>
-					<h2 className="text-2xl font-bold pb-2">Custom Playlist</h2>
-				</CardHeader>
-				<CardContent className="grid gap-4">
-					<section>
-						<LabelInputPlaylistId source={source} />
-						<Input
-							id="playlist-id"
-							onChange={(e) => setPlaylistUrl(e.target.value)}
-						/>
-					</section>
-					<section>
-						<label
-							className="flex mb-2 gap-2 align-center"
-							htmlFor="playlist-name"
-						>
-							Playlist name <small>(optional)</small>
-						</label>
-						<Input
-							id="playlist-name"
-							onChange={(e) => setPlaylistName(e.target.value)}
-						/>
-					</section>
-				</CardContent>
-				<CardFooter className="mt-2">
-					<Button className="w-full" onClick={handleStart}>
-						Start the game
+		<form onSubmit={handleSubmit} className="flex flex-col gap-4">
+			<div>
+				<div className="mb-2 flex items-baseline justify-between gap-4">
+					<label htmlFor="playlist-id" className="font-semibold">
+						Play your own playlist
+					</label>
+					<PlaylistLinkHelp source={source} />
+				</div>
+				<div className="flex h-16 items-center rounded-full border-3 border-input bg-card pr-1.5 pl-6 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-offset-3">
+					<input
+						id="playlist-id"
+						required
+						autoComplete="off"
+						placeholder={`${SOURCE_LABELS[source]} playlist link`}
+						className="h-full min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted-foreground"
+						value={playlistUrl}
+						onChange={(e) => setPlaylistUrl(e.target.value)}
+					/>
+					<Button
+						type="submit"
+						variant="highlight"
+						className="h-12 min-w-24 px-6 text-lg"
+						disabled={isOpening}
+					>
+						{isOpening ? <Loader /> : "Play"}
 					</Button>
-				</CardFooter>
-			</Card>
-		</article>
+				</div>
+			</div>
+
+			{/* Only useful once there is something to name */}
+			{playlistUrl ? (
+				<label className="fade-in slide-in-from-top-2 flex animate-in items-center gap-4 text-sm">
+					<span className="shrink-0 font-semibold">
+						Name it{" "}
+						<span className="font-normal text-muted-foreground">
+							(optional)
+						</span>
+					</span>
+					<input
+						autoComplete="off"
+						className="h-11 min-w-0 flex-1 rounded-full bg-secondary px-5 text-base"
+						value={playlistName}
+						onChange={(e) => setPlaylistName(e.target.value)}
+					/>
+				</label>
+			) : null}
+
+			<ErrorMessages />
+		</form>
 	);
 };
 
