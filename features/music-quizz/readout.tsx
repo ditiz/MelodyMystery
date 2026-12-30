@@ -8,9 +8,11 @@ import type { SongName } from "@/lib/song-title";
 const BOX = { width: 150, height: 100, gap: 3 };
 
 /** Points a right answer would give now. Stops at the answer. */
-function usePointsLeft(question: Question | null, isAnswered: boolean) {
+export function usePointsLeft(
+	startedAt: number | null | undefined,
+	isAnswered: boolean,
+) {
 	const [points, setPoints] = useState(MAX_POINTS);
-	const startedAt = question?.startedAt;
 
 	useEffect(() => {
 		if (!startedAt) {
@@ -28,8 +30,41 @@ function usePointsLeft(question: Question | null, isAnswered: boolean) {
 	return points;
 }
 
-const sayName = ({ artist, song }: SongName) =>
+export const sayName = ({ artist, song }: SongName) =>
 	artist ? `${song} by ${artist}` : song;
+
+interface ReadoutViewProps {
+	points: number;
+	/** The color of the right answer, for those who found it. */
+	ink?: string;
+	title: string;
+	text: string;
+}
+
+export const ReadoutView = ({
+	points,
+	ink = "currentColor",
+	title,
+	text,
+}: ReadoutViewProps) => (
+	<section className="flex min-h-24 min-w-0 items-end gap-5 md:min-h-32 md:gap-9 lg:min-h-44 short:min-h-28">
+		<Lettering
+			lines={[String(points)]}
+			box={BOX}
+			wave="climb"
+			inks={[ink]}
+			className="w-28 shrink-0 md:w-48 lg:w-64 short:w-42"
+		/>
+		<div className="min-w-0" aria-live="polite">
+			<h1 className="headline text-2xl md:text-4xl lg:text-5xl xl:text-6xl short:text-4xl">
+				{title}
+			</h1>
+			<p className="mt-1 line-clamp-2 text-pretty text-muted-foreground text-sm leading-snug md:text-lg lg:mt-3 lg:text-xl short:mt-1.5 short:text-lg">
+				{text}
+			</p>
+		</div>
+	</section>
+);
 
 interface ReadoutProps {
 	question: Question | null;
@@ -40,7 +75,7 @@ interface ReadoutProps {
 const Readout = ({ question, choiceId }: ReadoutProps) => {
 	const isAnswered = !!choiceId;
 	const isRight = isAnswered && choiceId === question?.answerId;
-	const pointsLeft = usePointsLeft(question, isAnswered);
+	const pointsLeft = usePointsLeft(question?.startedAt, isAnswered);
 	const points = isAnswered && !isRight ? 0 : pointsLeft;
 
 	const answerIndex =
@@ -57,23 +92,12 @@ const Readout = ({ question, choiceId }: ReadoutProps) => {
 				: ["Not this time", `It was ${answer}.`];
 
 	return (
-		<section className="flex min-h-24 min-w-0 items-end gap-5 md:min-h-32 md:gap-9 lg:min-h-44 short:min-h-28">
-			<Lettering
-				lines={[String(points)]}
-				box={BOX}
-				wave="climb"
-				inks={[isRight ? PIGMENTS[answerIndex] : "currentColor"]}
-				className="w-28 shrink-0 md:w-48 lg:w-64 short:w-42"
-			/>
-			<div className="min-w-0" aria-live="polite">
-				<h1 className="headline text-2xl md:text-4xl lg:text-5xl xl:text-6xl short:text-4xl">
-					{title}
-				</h1>
-				<p className="mt-1 line-clamp-2 text-pretty text-muted-foreground text-sm leading-snug md:text-lg lg:mt-3 lg:text-xl short:mt-1.5 short:text-lg">
-					{text}
-				</p>
-			</div>
-		</section>
+		<ReadoutView
+			points={points}
+			ink={isRight ? PIGMENTS[answerIndex] : undefined}
+			title={title}
+			text={text}
+		/>
 	);
 };
 

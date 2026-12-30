@@ -20,7 +20,7 @@ export const PROBLEMS: Record<RoomFailure, string> = {
 
 interface RoomNoteProps {
 	children: React.ReactNode;
-	onRetry: () => void;
+	onRetry?: () => void;
 }
 
 /** Something is wrong, and the rest of the screen stays there. */
@@ -30,12 +30,14 @@ export const RoomNote = ({ children, onRetry }: RoomNoteProps) => (
 		className="fade-in slide-in-from-top-2 flex animate-in flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-3xl bg-coral px-6 py-3 font-semibold text-ink"
 	>
 		<p className="min-w-0 flex-1 basis-60 text-pretty">{children}</p>
-		<Button
-			variant="ghost"
-			className="-mr-3 bg-ink/12 hover:bg-ink/20"
-			onClick={onRetry}
-		>
-			Try again
-		</Button>
+		{onRetry ? (
+			<Button
+				variant="ghost"
+				className="-mr-3 bg-ink/12 hover:bg-ink/20"
+				onClick={onRetry}
+			>
+				Try again
+			</Button>
+		) : null}
 	</div>
 );

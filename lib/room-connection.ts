@@ -1,9 +1,20 @@
 import type { Room, RoomError, SharedState, UserState } from "trystero";
-import { isProfile, MAX_PLAYERS, type Profile, type RoomGame } from "./room";
+import {
+	isProfile,
+	isRoomAnswer,
+	MAX_PLAYERS,
+	type Profile,
+	type RoomAnswer,
+	type RoomGame,
+} from "./room";
 import type { RoomFailure } from "./room-failure";
 import { hostOf } from "./room-link";
 
-const APP_ID = "melody-mystery.vercel.app";
+/**
+ * Change the number with the shape of `RoomGame`: a page that was opened before
+ * would not understand the new one. They no longer meet.
+ */
+const APP_ID = "melody-mystery.vercel.app/rooms/2";
 /**
  * Public relays, the same ones for everybody. Some of them are always down: with
  * the 5 Trystero uses by itself, 2 were when this was written.
@@ -31,6 +42,8 @@ export interface RoomConnection {
 	game: SharedState<RoomGame | null>;
 	/** One for each player: they can only write theirs. */
 	profiles: UserState<Profile | null>;
+	/** The last one of each player. */
+	answers: UserState<RoomAnswer | null>;
 	/** The others only, whether they play or are still at the door. */
 	isHere: (userId: string) => boolean;
 	onPresence: (handler: () => void) => () => void;
@@ -130,6 +143,9 @@ export async function connectRoom(
 	const profiles = room.makeUserState<Profile>("profile", null, {
 		validate: (profile) => profile === null || isProfile(profile),
 	});
+	const answers = room.makeUserState<RoomAnswer>("answer", null, {
+		validate: (answer) => answer === null || isRoomAnswer(answer),
+	});
 
 	const isHere = (userId: string) => userId in getUsers();
 	room.onError(({ code, message }) => {
@@ -155,6 +171,7 @@ export async function connectRoom(
 		isHost: self.isAdmin,
 		game,
 		profiles,
+		answers,
 		isHere,
 		onPresence(handler) {
 			const offs = [onUserJoin(handler), onUserLeave(handler)];

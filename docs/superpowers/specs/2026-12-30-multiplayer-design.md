@@ -1,6 +1,6 @@
 # Multiplayer: a blind test with friends
 
-Status: approved on 2026-12-30. Size: project, built in three steps. Words are defined in `CONTEXT.md`. Three are new: Room, Host, Scoreboard. "Guest" already means a featured artist there, so a player who joins is never called a guest.
+Status: approved on 2026-12-30, built the same day. Size: project, built in three steps. Words are defined in `CONTEXT.md`. Three are new: Room, Host, Scoreboard. "Guest" already means a featured artist there, so a player who joins is never called a guest.
 
 ## Why
 
@@ -62,7 +62,7 @@ The Start screen then shows the room:
 
 The host has "Next song". The others read "Mathieu starts the next song". The song goes on until then.
 
-**The end.** The winner in large, the scoreboard, and the songs of the rounds that this device has seen. The host has "Play again", which goes back to the room with the same players, and "Change playlist". The others have "Leave".
+**The end.** The winner in large, the scoreboard, and the songs of the rounds that this device has seen. The host has "Play again", which starts the next game at once with the same players, "Change playlist", which keeps the room, and "Back to the room". The others have "Leave". It goes on until they quit.
 
 **Each at home.** A round starts on each device when its own sound starts, and so does its count of points.
 
@@ -75,7 +75,7 @@ The host has "Next song". The others read "Mathieu starts the next song". The so
 - The host's browser decides everything: the song, the four answers, the points, when a round ends. The others only send their name and their answers.
 - Points are those of a solo game: 100, minus one per second. Each device counts from the start of its own round and sends the time with the answer.
 - A round ends when every player present has answered, or when the host shows the answer. There is no time limit.
-- A player who arrives or reloads during a round watches it and plays from the next one. They keep their points if they were in the room before, with the same browser.
+- A player who arrives during a round watches it and plays from the next one. Those who were already in the game, with the same browser, keep their points and can still answer after a reload.
 - A player who leaves stays on the scoreboard, marked as away, and is not waited for.
 - When the host cannot be reached (page closed, reload, lost connection), the others keep their screen with a message. A lost connection that comes back changes nothing. A reload of the host's page ends the game but not the room: everyone is back in the room, and the same link works.
 - 8 players at most.
@@ -92,9 +92,9 @@ The host has "Next song". The others read "Mathieu starts the next song". The so
 
 **Trystero 0.27.** Tried between two Node processes on one computer, not yet between phones: they met in about 2 seconds, the state reached the newcomer at once, a player who tried to write it was refused, and a host who left and came back with the same link was the host again.
 
-- The host opens the room with `roles({ selfAsAdmin: true })`. Its id then ends with the host's user id, so every browser knows who the host is from the link alone, and checks it. The others join that id with `roles()`. `appId` is `melody-mystery.vercel.app`, `maxUsers` is 8.
+- The host opens the room with `roles({ selfAsAdmin: true })`. Its id then ends with the host's user id, so every browser knows who the host is from the link alone, and checks it. The others join that id with `roles()`. `appId` is `melody-mystery.vercel.app/rooms/2`, with a number that changes with the shape of the game, and `maxUsers` is 8.
 - `game` (`makeState`): written by the host only, read by all. It holds the phase (room, looking for a song, round, answer, end), where the music plays, the round and the number of rounds, the four choices, the answer once it is shown, the name of the playlist, and for each player: name, points, songs found, answered or not, away or not, last answer and its points. In "Each at home", also what to play. It must stay small: 16 KiB at most.
-- `player` and `answer` (`makeUserState`): written by each player for themselves. A name, and `{ round, choiceId, elapsedMs }`. An answer counts once, for the round being played.
+- `player` and `answer` (`makeUserState`): written by each player for themselves. A name, and `{ roundId, choiceId, elapsedMs }`: the id is never used twice in a room, or an answer from the game before could count. An answer counts once, for the round being played.
 - The others only show what `game` says. A link that fails between two of them changes nothing: only the link to the host matters.
 - The browser keeps the user id (IndexedDB), so a player who reloads is the same player.
 - Trystero is only loaded when a room is opened or joined: about 50 kB compressed.
@@ -118,10 +118,7 @@ The host has "Next song". The others read "Mathieu starts the next song". The so
 2. A game in the same room.
 3. Each at home.
 
-The room comes first so that the connection is tried on real phones, on Wi-Fi and on mobile data, before the rest is built on it.
-
-- The work stops after step 1 for that trial. It goes through an HTTPS tunnel to the computer (`cloudflared` and `ngrok` are installed), so nothing is pushed for it. Going on, or adding a relay first, is Mathieu's decision then.
-- Until step 3 is done, "Play with friends" is hidden on the production site: a push of `main` for something else shows nothing unfinished.
+The work was to stop after step 1 for a trial on real phones. Mathieu asked for whole games in production instead: all three steps were built in one go.
 
 **Left to the builder:** the look of the room and of the scoreboard, from the existing pieces (pillars, lettering, round bars), the wording of the messages, the names of files and types, and how the hooks are split.
 
@@ -140,12 +137,12 @@ The room comes first so that the connection is tried on real phones, on Wi-Fi an
 
 - Unit tests for the rules of a room and for the links.
 - In two browsers on one computer: full games in both ways of playing, on YouTube and on Deezer. Join during a round, leave, come back, reload on each side, show the answer early, play again.
-- On real phones, an iPhone and an Android, on Wi-Fi and on mobile data, through the tunnel after step 1 and in production at the end: how long joining takes, sound that starts without a tap, the screen staying awake.
+- On real phones, an iPhone and an Android, on Wi-Fi and on mobile data, in production: how long joining takes, sound that starts without a tap, the screen staying awake.
 - A solo blind test and a battle, since they share code. The size of the page of a solo game.
 
 ## Not included
 
-Battles with friends. A relay for the networks that refuse direct links (TURN). Going on with a game after the host reloads: the points survive in the room, so it can come later. Changing playlist without a new link. Teams, chat, watching without playing, public rooms. More than 8 players. Protection against cheating.
+Battles with friends. A relay for the networks that refuse direct links (TURN). Going on with a game after the host reloads: the points survive in the room, so it can come later. Teams, chat, watching without playing, public rooms. More than 8 players. Protection against cheating.
 
 ## Who decided what
 
@@ -163,4 +160,5 @@ Calls made while writing this, each one open to change:
 8. A reload of the host's page ends the game, not the room.
 9. Blind tests only.
 10. Arriving during a round means watching it.
-11. One stop after step 1 for a trial on phones through a tunnel, and the button hidden in production until step 3 is done.
+11. ~~One stop after step 1 for a trial on phones, and the button hidden until step 3 is done.~~ Mathieu: no stop, and several games in a row in the same room, until the players quit.
+12. The playlist can change without leaving the room, which was first left out: a new link after each game would end the evening.

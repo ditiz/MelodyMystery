@@ -104,17 +104,17 @@
 - `interface RoomAnswer { round: number; choiceId: string; elapsedMs: number }`, `isRoomAnswer(value: unknown)`
 - `searchSong(game)`, `startRound(game, choices)`, `markAnswered(game, id)`, `isRoundOver(game)`, `showAnswer(game, answerId, answers: Record<string, RoomAnswer>)`, `endGame(game)`, `backToLobby(game)`, `rankPlayers(game): (RoomPlayer & { rank: number })[]`
 
-- [ ] Failing tests: a full game with three players; the answer is not in the game before it is shown; an answer for another round is ignored; someone away or watching is not waited for; nobody left to wait for ends the round; negative, `NaN` and missing `elapsedMs` never give more than 100 points; equal points share a rank; 20 rounds with 8 players and long names fit in 16 KiB.
-- [ ] Implement, commit.
+- [x] Failing tests: a full game with three players; the answer is not in the game before it is shown; an answer for another round is ignored; someone away or watching is not waited for; nobody left to wait for ends the round; negative, `NaN` and missing `elapsedMs` never give more than 100 points; equal points share a rank; 20 rounds with 8 players and long names fit in 16 KiB.
+- [x] Implement, commit.
 
 ### Task 5: Playing it
 
 **Files:** Create `hooks/useNextSong.ts`, `hooks/useRoomPlayer.ts`, `hooks/useWakeLock.ts`, `features/room/{room-round,scoreboard,room-result}.tsx`. Modify `hooks/{useQuizz,useRoomHost}.ts`, `lib/room-connection.ts` (`answers`), `features/music-quizz/{answers,readout}.tsx`.
 
-- [ ] `useNextSong`: the search of `useQuizz` (`playNextSong`), returns `{ answerId, choices }`, `"autoplay"` or an error message. A solo game behaves as before.
-- [ ] Host: Start, first answer of each player kept, "Show the answer" once the host has answered, "Next song", "Play again".
-- [ ] `Answers` and `Readout`: a choice made, not right or wrong yet, "Waiting for `<names>`".
-- [ ] Full games in two browsers, on YouTube and Deezer. A solo blind test and a battle. Commit.
+- [x] `useNextSong`: the search of `useQuizz` (`playNextSong`), returns `{ answerId, choices }`, `"autoplay"` or an error message. A solo game behaves as before.
+- [x] Host: Start, first answer of each player kept, "Show the answer" once the host has answered, "Next song", "Play again".
+- [x] `Answers` and `Readout`: a choice made, not right or wrong yet, "Waiting for `<names>`".
+- [x] Full games in two browsers, on YouTube and Deezer. A solo blind test and a battle. Commit.
 
 ## Step 3: each at home
 
@@ -122,6 +122,6 @@
 
 **Files:** Modify `lib/song-player.ts` (`play(songId, start?): Promise<number>`), both players, `lib/room.ts` (`song: { songId: string; start: number } | null`), `hooks/useRoomPlayer.ts`, `features/room/*`. Remove `HAS_ROOMS`.
 
-- [ ] Join calls `unlock()`. The count starts with the sound of the device. "Listen" on `autoplay` or after 4 seconds. A song that does not play here is said, and can still be answered.
-- [ ] Tests of the players for `start`. Full games in two browsers, on both sources.
-- [ ] `CONTEXT.md`, `CLAUDE.md`, `README.md`, all checks, a production build, commit. Trial in production when Mathieu pushes.
+- [x] Join calls `unlock()`. The count starts with the sound of the device. "Listen" on `autoplay` or after 4 seconds. A song that does not play here is said, and can still be answered.
+- [x] Tests of the players for `start`. Full games in two browsers, on both sources.
+- [x] `CONTEXT.md`, `CLAUDE.md`, `README.md`, all checks, a production build, commit. Trial in production when Mathieu pushes.

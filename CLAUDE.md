@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Melody Mystery is a free music game with two modes, played on a YouTube or Deezer playlist. In a blind test, a song plays and the player picks its title out of four. In a battle, the player chooses between two artists or two songs, until their favorite is left. `CONTEXT.md` defines the words to use.
+Melody Mystery is a free music game with two modes, played on a YouTube or Deezer playlist. In a blind test, a song plays and the player picks its title out of four, alone or with friends. In a battle, the player chooses between two artists or two songs, until their favorite is left. `CONTEXT.md` defines the words to use.
 
 ## Workflow
 
@@ -29,13 +29,22 @@ Lefthook runs Biome and the tests before each commit. Next itself runs on Node 2
 
 ## Architecture
 
-There is no database and no environment variable. Everything runs in the browser except `app/api/deezer`.
+There is no database, no server of ours and no environment variable. Everything runs in the browser except `app/api/deezer`.
 
-**A blind test** lives in `hooks/useQuizz.ts`: a small state machine (`loading`, `ready`, `searching`, `guessing`, `answered`) that tries songs until one plays, and builds the choices. `createSongQueue` decides which song comes next. The rules (choices, score, where a song starts) are pure functions in `lib/quizz.ts`. The four choices have different artists when the playlist allows it: `buildChoices` tries 12 songs before it repeats one. Its state is local to the page, so leaving the page ends the game. Jotai atoms (`state/`) only hold what must survive a page change: the playlist and rounds of the last game (for the result page), number of rounds, errors shown on the home page, the selected source, mode and battle settings, what the presets are filtered by.
+**A blind test** lives in `hooks/useQuizz.ts`: a small state machine (`loading`, `ready`, `searching`, `guessing`, `answered`) that tries songs until one plays, and builds the choices (`lib/next-song.ts`). `createSongQueue` decides which song comes next. The rules (choices, score, where a song starts) are pure functions in `lib/quizz.ts`. The four choices have different artists when the playlist allows it: `buildChoices` tries 12 songs before it repeats one. Its state is local to the page, so leaving the page ends the game. Jotai atoms (`state/`) only hold what must survive a page change: the playlist and rounds of the last game (for the result page), number of rounds, errors shown on the home page, the selected source, mode and battle settings, what the presets are filtered by.
 
 **A battle** lives in `hooks/useBattle.ts`. Its rules (`lib/battle.ts`) are pure functions on seat numbers, and its whole state is the list of winners: Undo removes the last one. Who sits where is up to `lib/roster.ts`, which gives the seat to someone else when none of their songs plays. This takes seconds on YouTube, so the hook prepares the next duels in advance. The result is on the same page, so that the final can be undone too.
 
-Both get their player from `hooks/useSongPlayer.ts`.
+**A room** is a blind test with friends (`?room=` in the address, `features/room/`), game after game with the same people. There is no server: browsers meet on public Nostr relays, then talk directly to each other, with Trystero (`lib/room-connection.ts`). A game played alone must not load any of this code.
+
+- The host's browser decides everything. `lib/room.ts` has the rules, pure functions on `RoomGame`, the value that everyone receives: it must stay under 16 KiB and never hold the answer before it is shown. `lib/room-referee.ts` leads the games, without React nor network. The others only send a name and answers, which are checked (`isProfile`, `isRoomAnswer`): they can send anything.
+- Change the number in `APP_ID` with the shape of `RoomGame`. Pages opened before a deployment do not understand the new one, and must not meet it.
+- `useRoomMusic` is what this device plays, `useRoomRound` is the round as this device lives it: each one counts its points from its own first sound. Only the host asks for names (`getName`).
+- The page must not change while a room is open: links are cut when it does. The address follows with `history.replaceState`, and the host chooses the next playlist in the same page (`onChoose` of the preset browser).
+- Coming back to a room reloads the page. Relays repeat the last seconds to a page they know, which then answers old calls and loses 15 seconds or more.
+- One tab per room and browser (`navigator.locks`): Trystero takes two tabs for the same person. To test with two players on one computer, use a private window.
+
+All three get their player from `hooks/useSongPlayer.ts`, and a blind test finds its songs with `lib/next-song.ts`, alone or in a room.
 
 **Music sources** implement `SongPlayer` (`lib/song-player.ts`), and the game does not know which one it is using. `play()` must reject with a `PlaybackError`, whose reason decides what happens next: `refused` tries the next song, `autoplay` goes back to the Start button, `timeout` gives up after two in a row (in a battle, the Listen button is there to try again). `canPlay()` tries a song without a sound, and must not disturb the one that plays. `unlock()` is for a click that asks for its song later, like the Start of a battle: the click has to reach the player, or Safari refuses the song. `readName()` is free to call for a whole playlist, `getName()` is not: it may ask Apple. To add a source: write its player, then follow the type errors from `MusicSource` in `lib/music-source.ts`, and extend `lib/playlist-link.ts` and `lib/playlist-history.ts`.
 

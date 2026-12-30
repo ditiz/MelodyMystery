@@ -1,52 +1,65 @@
-import { useEffect, useEffectEvent } from "react";
-import { openGame, type RoomGame, removePlayer, seatPlayer } from "@/lib/room";
+import { useEffect, useEffectEvent, useState } from "react";
+import type { SearchFailure } from "@/lib/next-song";
+import { openGame, type RoomPlaylist } from "@/lib/room";
 import type { RoomConnection } from "@/lib/room-connection";
 import { readRoomMemory } from "@/lib/room-memory";
-
-/** Only what changes something is sent to the others. */
-function changeGame(
-	{ game }: RoomConnection,
-	change: (game: RoomGame) => RoomGame,
-) {
-	const current = game.get();
-	const next = current && change(current);
-	if (next !== current) game.set(next).catch(console.warn);
-}
+import { createReferee, type Referee } from "@/lib/room-referee";
+import type { RoomMusic } from "./useRoomMusic";
 
 /**
- * Leads the game, when this browser is the host. A page that is reloaded starts
+ * Leads the games, when this browser is the host. A page that is reloaded starts
  * from the lobby again, with those who are still there.
  *
  * @param name null until the host has one.
+ * @param playlist the first one to play.
  */
 export function useRoomHost(
 	connection: RoomConnection | null,
 	name: string | null,
-	playlistName: string,
+	playlist: RoomPlaylist,
+	findSong: RoomMusic["findSong"],
 ) {
-	const open = useEffectEvent((host: { id: string; name: string }) =>
-		openGame(host, readRoomMemory().speakers, playlistName),
+	const [referee, setReferee] = useState<Referee | null>(null);
+	const [trouble, setTrouble] = useState<SearchFailure | null>(null);
+
+	const open = useEffectEvent((id: string, name: string) =>
+		openGame({ id, name }, readRoomMemory().speakers, playlist),
 	);
+	const find = useEffectEvent(findSong);
 
 	useEffect(() => {
 		if (!connection?.isHost || !name) return;
-		const { game, profiles, selfId } = connection;
+		const { game, profiles, answers, selfId } = connection;
 
-		game.set(open({ id: selfId, name })).catch(console.warn);
-		return profiles.onChange(
-			(profile, { userId, removed }) =>
-				changeGame(connection, (current) =>
+		const referee = createReferee(open(selfId, name), {
+			send: (next) => game.set(next).catch(console.warn),
+			findSong: (isOutdated) => find(isOutdated),
+			onTrouble: setTrouble,
+		});
+		const offs = [
+			profiles.onChange(
+				(profile, { userId, removed }) =>
 					removed || !profile
-						? removePlayer(current, userId)
-						: seatPlayer(current, userId, profile.name),
-				),
-			{ replay: true },
-		);
+						? referee.leave(userId)
+						: referee.seat(userId, profile.name),
+				{ replay: true },
+			),
+			answers.onChange((answer, { userId, removed }) => {
+				if (answer && !removed) referee.answer(userId, answer);
+			}),
+		];
+		setReferee(referee);
+
+		return () => {
+			for (const off of offs) off();
+			setReferee(null);
+		};
 	}, [connection, name]);
 
 	return {
-		change: (change: (game: RoomGame) => RoomGame) => {
-			if (connection?.isHost) changeGame(connection, change);
-		},
+		/** Null for the others, and until the host has a name. */
+		referee,
+		/** Why no song plays. */
+		trouble,
 	};
 }

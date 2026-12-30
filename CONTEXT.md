@@ -31,6 +31,22 @@ _Avoid_: Tournament, versus, favorite mode
 One song to find, from the moment it plays to the answer. Never used for a battle.
 _Avoid_: Question, turn
 
+## With friends
+
+**Room**:
+Where friends play blind tests together, one game after another, each in their own browser. It has its own link, and lasts until the host closes it.
+_Avoid_: Lobby (still used in the code, for a room between two games), party, session
+
+**Host**:
+The player who opened the room. They choose the playlist and start the songs. A room without its host does not work.
+_Avoid_: Admin, owner
+
+**Scoreboard**:
+The players of a room and their points, the best first. Never used for a game played alone, which only has a score.
+_Avoid_: Leaderboard, ranking
+
+A player who joins a room is a player, never a "guest": that word is for the artists behind "feat.".
+
 ## Battle
 
 **Contender**:

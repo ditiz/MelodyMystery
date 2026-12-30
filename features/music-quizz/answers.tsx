@@ -1,5 +1,4 @@
 import { Check, X } from "lucide-react";
-import type { Question } from "@/hooks/useQuizz";
 import { PIGMENTS } from "@/lib/pigments";
 import { type Choice, NB_CHOICES } from "@/lib/quizz";
 import { cn } from "@/lib/utils";
@@ -15,7 +14,7 @@ const RHYTHMS = [
 /** Longer names than this are set smaller. */
 const LONG_NAME = 30;
 
-type PillarState = "empty" | "open" | "right" | "picked" | "other";
+type PillarState = "empty" | "open" | "chosen" | "right" | "picked" | "other";
 
 /** How far a pillar is from the top, as a part of the room above its text. */
 const levelOf = (state: PillarState, rest: number) => {
@@ -23,6 +22,7 @@ const levelOf = (state: PillarState, rest: number) => {
 		case "empty":
 			return 62;
 		case "open":
+		case "chosen":
 			return rest;
 		case "right":
 			return 0;
@@ -35,10 +35,11 @@ interface PillarProps {
 	index: number;
 	choice?: Choice;
 	state: PillarState;
+	disabled: boolean;
 	onChoose: (id: string) => void;
 }
 
-const Pillar = ({ index, choice, state, onChoose }: PillarProps) => {
+const Pillar = ({ index, choice, state, disabled, onChoose }: PillarProps) => {
 	const { tempo, offset, rest } = RHYTHMS[index];
 	const name = choice?.name;
 	const isLost = state === "picked" || state === "other";
@@ -46,7 +47,7 @@ const Pillar = ({ index, choice, state, onChoose }: PillarProps) => {
 	return (
 		<button
 			type="button"
-			disabled={state !== "open"}
+			disabled={disabled || state !== "open"}
 			onClick={() => choice && onChoose(choice.id)}
 			// The song goes on after the answer
 			data-beating={!isLost}
@@ -76,7 +77,7 @@ const Pillar = ({ index, choice, state, onChoose }: PillarProps) => {
 							state === "right" || state === "picked"
 								? "bg-foreground text-background"
 								: "bg-ink/12",
-							state === "right" && "bg-ink text-paper",
+							(state === "right" || state === "chosen") && "bg-ink text-paper",
 						)}
 					>
 						{state === "right" ? (
@@ -87,7 +88,7 @@ const Pillar = ({ index, choice, state, onChoose }: PillarProps) => {
 							index + 1
 						)}
 					</span>
-					{state === "right" || state === "picked" ? (
+					{state === "right" || state === "picked" || state === "chosen" ? (
 						<span className="max-lg:sr-only">
 							{state === "right" ? "Right answer" : "Your answer"}
 						</span>
@@ -119,17 +120,29 @@ const Pillar = ({ index, choice, state, onChoose }: PillarProps) => {
 };
 
 interface AnswersProps {
-	question: Question | null;
+	/** None while the next song is on its way. */
+	choices?: Choice[];
+	/** Once it can be seen: with friends, some time after the choice. */
+	answerId: string | null;
 	choiceId: string | null;
+	/** To watch the others play. */
+	disabled?: boolean;
 	onChoose: (id: string) => void;
 }
 
-const Answers = ({ question, choiceId, onChoose }: AnswersProps) => {
+const Answers = ({
+	choices,
+	answerId,
+	choiceId,
+	disabled = false,
+	onChoose,
+}: AnswersProps) => {
 	const stateOf = (id?: string): PillarState => {
-		if (!question || !id) return "empty";
-		if (!choiceId) return "open";
-		if (id === question.answerId) return "right";
-		return id === choiceId ? "picked" : "other";
+		if (!id) return "empty";
+		if (id === answerId) return "right";
+		if (answerId) return id === choiceId ? "picked" : "other";
+		if (choiceId) return id === choiceId ? "chosen" : "other";
+		return "open";
 	};
 
 	return (
@@ -138,13 +151,14 @@ const Answers = ({ question, choiceId, onChoose }: AnswersProps) => {
 			className="flex flex-1 flex-col gap-2.5 overflow-y-clip max-lg:min-h-72 lg:col-span-2 lg:min-h-96 short:min-h-80 lg:grid lg:grid-cols-4 lg:grid-rows-[1fr_auto] lg:gap-x-4 lg:gap-y-0"
 		>
 			{Array.from({ length: NB_CHOICES }, (_, index) => {
-				const choice = question?.choices[index];
+				const choice = choices?.[index];
 				return (
 					<Pillar
 						key={PIGMENTS[index]}
 						index={index}
 						choice={choice}
 						state={stateOf(choice?.id)}
+						disabled={disabled}
 						onChoose={onChoose}
 					/>
 				);

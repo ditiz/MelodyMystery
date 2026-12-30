@@ -3,21 +3,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BLIND_TEST_HITS } from "@/lib/hits";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
+import { findNextSong, type LoadedPlaylist } from "@/lib/next-song";
 import { isForOneArtist } from "@/lib/playlist-presets";
-import {
-	buildChoices,
-	type Choice,
-	createSongQueue,
-	type SongQueue,
-	scoreFor,
-} from "@/lib/quizz";
-import { PlaybackError } from "@/lib/song-player";
+import { type Choice, createSongQueue, scoreFor } from "@/lib/quizz";
 import { nbRoundAtom, playlistAtom, roundsAtom } from "@/state/music-quizz";
 import { useSongPlayer } from "./useSongPlayer";
-
-/** Give up after this many bad songs in a row, rather than load forever. */
-const MAX_TIMEOUTS = 2;
-const MAX_WITHOUT_CHOICES = 3;
 
 export type QuizzPhase =
 	| "loading" // fetching the player and the playlist
@@ -38,8 +28,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const setPlaylist = useSetAtom(playlistAtom);
 	const setRounds = useSetAtom(roundsAtom);
 
-	const playlistRef = useRef<string[]>([]);
-	const queueRef = useRef<SongQueue>(null);
+	const loadedRef = useRef<LoadedPlaylist>(null);
 
 	const [phase, setPhase] = useState<QuizzPhase>("loading");
 	const [round, setRound] = useState(1);
@@ -49,9 +38,13 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const { containerRef, playerRef, quit, setVolume } = useSongPlayer(
 		{ source, id: playlistId },
 		BLIND_TEST_HITS,
-		(_player, songIds) => {
-			playlistRef.current = songIds;
-			queueRef.current = createSongQueue(songIds);
+		(player, songIds) => {
+			loadedRef.current = {
+				player,
+				songIds,
+				queue: createSongQueue(songIds),
+				isForOneArtist: isForOneArtist({ source, id: playlistId }),
+			};
 			setPhase("ready");
 		},
 	);
@@ -61,65 +54,31 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 		setRounds([]);
 	}, [source, playlistId, setPlaylist, setRounds]);
 
-	/** Go through the shuffled playlist until a song plays. */
 	const playNextSong = async () => {
 		const player = playerRef.current;
-		const queue = queueRef.current;
-		if (!player || !queue) return;
+		if (!player || !loadedRef.current) return;
 
 		setPhase("searching");
 		setQuestion(null);
 		setChoiceId(null);
 
-		let timeouts = 0;
-		let withoutChoices = 0;
+		const found = await findNextSong(
+			loadedRef.current,
+			() => playerRef.current !== player,
+		);
+		if (!found) return;
 
-		for (const answerId of queue.search()) {
-			try {
-				const [choices] = await Promise.all([
-					buildChoices(
-						answerId,
-						playlistRef.current,
-						player,
-						isForOneArtist({ source, id: playlistId }),
-					),
-					player.play(answerId),
-				]);
-				if (playerRef.current !== player) return;
-
-				if (!choices) {
-					withoutChoices++;
-					if (withoutChoices === MAX_WITHOUT_CHOICES) break;
-					continue;
-				}
-
-				queue.done(answerId);
-				setQuestion({ answerId, choices, startedAt: Date.now() });
-				setPhase("guessing");
-				return;
-			} catch (error) {
-				if (playerRef.current !== player) return;
-
-				if (error instanceof PlaybackError && error.reason === "autoplay") {
-					// It stays first in the queue, the next click will play it
-					setPhase("ready");
-					return;
-				}
-
-				if (error instanceof PlaybackError && error.reason === "timeout") {
-					timeouts++;
-					if (timeouts === MAX_TIMEOUTS) {
-						quit(
-							`${SOURCE_LABELS[source]} is not responding, try again in a moment`,
-						);
-						return;
-					}
-				}
-				// This one will not play here, try the next
-			}
+		if (found === "autoplay") {
+			// The next click will play it
+			setPhase("ready");
+		} else if (found === "timeout") {
+			quit(`${SOURCE_LABELS[source]} is not responding, try again in a moment`);
+		} else if (found === "no-choices") {
+			quit("Could not find 4 songs to choose from in this playlist");
+		} else {
+			setQuestion({ ...found, startedAt: Date.now() });
+			setPhase("guessing");
 		}
-
-		quit("Could not find 4 songs to choose from in this playlist");
 	};
 
 	const answer = (id: string) => {

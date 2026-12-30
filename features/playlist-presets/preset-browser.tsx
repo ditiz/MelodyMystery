@@ -11,7 +11,11 @@ import OwnPlaylist, {
 	OWN_PLAYLIST_FORM,
 } from "@/features/playlist-selection/own-playlist";
 import PlaylistLinkHelp from "@/features/playlist-selection/playlist-link-help";
-import { type MusicSource, SOURCE_LABELS } from "@/lib/music-source";
+import {
+	type MusicSource,
+	type PlaylistRef,
+	SOURCE_LABELS,
+} from "@/lib/music-source";
 import { readTyped } from "@/lib/playlist-link";
 import { PLAYLIST_PRESETS, presetsFor } from "@/lib/playlist-presets";
 import {
@@ -61,7 +65,12 @@ function usePlaylistArtists() {
 	return artists;
 }
 
-const PresetBrowser = () => {
+interface PresetBrowserProps {
+	/** For a blind test, instead of opening it. Must stay the same function. */
+	onChoose?: (playlist: PlaylistRef & { name: string }) => void;
+}
+
+const PresetBrowser = ({ onChoose }: PresetBrowserProps) => {
 	const [source, setSource] = useAtom(musicSourceAtom);
 	const [filters, setFilters] = useAtom(presetFiltersAtom);
 	const { style, decade } = filters;
@@ -101,7 +110,7 @@ const PresetBrowser = () => {
 		<>
 			{/* On a phone, the source goes down next to the count */}
 			<div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 lg:mb-3 lg:gap-y-2">
-				<GameModeToggle />
+				{onChoose ? null : <GameModeToggle />}
 				<div className="min-w-0 grow basis-72">
 					<PresetSearchInput
 						value={filters.query}
@@ -168,9 +177,13 @@ const PresetBrowser = () => {
 			<div className="flex flex-col gap-4">
 				<ErrorMessages />
 				{typed.is !== "search" ? (
-					<OwnPlaylist typed={typed} onPlayed={() => setFilters(NO_FILTERS)} />
+					<OwnPlaylist
+						typed={typed}
+						onPlayed={() => setFilters(NO_FILTERS)}
+						onChoose={onChoose}
+					/>
 				) : found.length ? (
-					<PresetWall source={source} found={found} />
+					<PresetWall source={source} found={found} onChoose={onChoose} />
 				) : (
 					<NothingFound
 						source={source}

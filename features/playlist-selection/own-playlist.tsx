@@ -29,10 +29,12 @@ interface OwnPlaylistProps {
 	typed: Exclude<Typed, { is: "search" }>;
 	/** Called once the page is left for the game. */
 	onPlayed: () => void;
+	/** Instead of opening the game. */
+	onChoose?: (playlist: PlaylistRef & { name: string }) => void;
 }
 
 /** In place of the presets, when a link was pasted in the search field. */
-const OwnPlaylist = ({ typed, onPlayed }: OwnPlaylistProps) => {
+const OwnPlaylist = ({ typed, onPlayed, onChoose }: OwnPlaylistProps) => {
 	const battle = useAtomValue(battleKindAtom);
 	const setErrors = useSetAtom(errorsAtom);
 	const [name, setName] = useState("");
@@ -82,9 +84,11 @@ const OwnPlaylist = ({ typed, onPlayed }: OwnPlaylistProps) => {
 			return;
 		}
 
-		addToHistory({ ...playlist, name: name.trim() || "Custom Playlist" });
+		const named = { ...playlist, name: name.trim() || "Custom Playlist" };
+		addToHistory(named);
 		isPlayedRef.current = true;
-		router.push(gamePath(playlist, battle));
+		if (onChoose) onChoose(named);
+		else router.push(gamePath(playlist, battle));
 	};
 
 	return (
@@ -115,7 +119,7 @@ const OwnPlaylist = ({ typed, onPlayed }: OwnPlaylistProps) => {
 				className="h-12 min-w-28 text-lg max-sm:flex-1"
 				disabled={isOpening}
 			>
-				{isOpening ? <Loader /> : "Play"}
+				{isOpening ? <Loader /> : onChoose ? "Choose" : "Play"}
 			</Button>
 		</form>
 	);

@@ -61,7 +61,7 @@ export async function createYoutubePlayer(
 	const { Player, PlayerState } = await loadApi();
 
 	let song:
-		| (ReturnType<typeof createPending<void>> & { videoId: string })
+		| (ReturnType<typeof createPending<number>> & { videoId: string })
 		| undefined;
 	let playlist: ReturnType<typeof createPending<string[]>> | undefined;
 
@@ -101,10 +101,12 @@ export async function createYoutubePlayer(
 					) {
 						// The length is only known now: leave enough music to guess from
 						const duration = p.getDuration();
-						if (!hasEnoughLeft(p.getCurrentTime(), duration)) {
-							p.seekTo(pickStart(duration), true);
+						let start = p.getCurrentTime();
+						if (!hasEnoughLeft(start, duration)) {
+							start = pickStart(duration);
+							p.seekTo(start, true);
 						}
-						song.resolve();
+						song.resolve(Math.floor(start));
 						song = undefined;
 					}
 
@@ -153,17 +155,17 @@ export async function createYoutubePlayer(
 			player.playVideo();
 			player.stopVideo();
 		},
-		play(videoId) {
+		play(videoId, start = pickStart()) {
 			failSong("refused");
 			const current = {
 				videoId,
-				...createPending<void>(
+				...createPending<number>(
 					PLAY_TIMEOUT,
 					() => new PlaybackError("timeout"),
 				),
 			};
 			song = current;
-			player.loadVideoById({ videoId, startSeconds: pickStart() });
+			player.loadVideoById({ videoId, startSeconds: start });
 
 			const stall = setTimeout(() => {
 				if (song === current) {
@@ -174,6 +176,10 @@ export async function createYoutubePlayer(
 			current.promise.then(clear, clear);
 
 			return current.promise;
+		},
+		stop() {
+			failSong("refused");
+			player.stopVideo();
 		},
 		readName: readVideoName,
 		getName: getVideoName,

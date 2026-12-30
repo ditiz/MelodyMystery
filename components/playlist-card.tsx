@@ -11,10 +11,16 @@ import Cover from "./cover";
 interface PlaylistCardProps {
 	playlist: PlaylistRef & { name: string };
 	description?: string;
+	/** Instead of opening the game. */
+	onChoose?: (playlist: PlaylistRef & { name: string }) => void;
 }
 
 /** A cover to click. Its letters dance under the mouse. */
-const PlaylistCard = ({ playlist, description }: PlaylistCardProps) => {
+const PlaylistCard = ({
+	playlist,
+	description,
+	onChoose,
+}: PlaylistCardProps) => {
 	const { source, id, name } = playlist;
 	const battle = useAtomValue(battleKindAtom);
 	const [isActive, setIsActive] = useState(false);
@@ -23,8 +29,13 @@ const PlaylistCard = ({ playlist, description }: PlaylistCardProps) => {
 		<Link
 			href={gamePath(playlist, battle)}
 			// The whole page, so that the cover can travel to it right away
-			prefetch
-			onClick={() => addToHistory({ source, id, name })}
+			prefetch={!onChoose}
+			onClick={(event) => {
+				addToHistory({ source, id, name });
+				if (!onChoose) return;
+				event.preventDefault();
+				onChoose(playlist);
+			}}
 			onPointerEnter={(e) => setIsActive(e.pointerType === "mouse")}
 			onPointerLeave={() => setIsActive(false)}
 			onFocus={() => setIsActive(true)}

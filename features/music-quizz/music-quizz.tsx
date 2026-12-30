@@ -1,16 +1,17 @@
 "use client";
 
+import { useAtomValue } from "jotai";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import Loader from "@/components/ui/Loader";
+import { useAnswerKeys } from "@/hooks/useAnswerKeys";
 import { useQuizz } from "@/hooks/useQuizz";
 import { DEFAULT_VOLUME } from "@/hooks/useSongPlayer";
-import { SHOWS_ROOMS } from "@/lib/constants";
 import type { MusicSource } from "@/lib/music-source";
 import { NEW_ROOM, roomPath } from "@/lib/room-link";
+import { roundsAtom, scoreAtom } from "@/state/music-quizz";
 import Answers from "./answers";
 import DeezerCredit from "./deezer-credit";
 import GameIntro from "./game-intro";
@@ -39,24 +40,20 @@ const SoloQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 	const quizz = useQuizz({ source, id: playlistId });
 	const { phase, question, choiceId, answer } = quizz;
 	const isWaiting = phase === "loading" || phase === "ready";
+	const rounds = useAtomValue(roundsAtom);
+	const score = useAtomValue(scoreAtom);
 
-	// The answers are numbered: 1 to 4 on the keyboard
-	useEffect(() => {
-		if (phase !== "guessing" || !question) return;
-
-		const handleKey = (event: KeyboardEvent) => {
-			if (event.metaKey || event.ctrlKey || event.altKey) return;
-			const choice = question.choices[Number(event.key) - 1];
-			if (choice) answer(choice.id);
-		};
-		window.addEventListener("keydown", handleKey);
-		return () => window.removeEventListener("keydown", handleKey);
-	});
+	useAnswerKeys((phase === "guessing" && question?.choices) || null, answer);
 
 	return (
 		<article className="gutter flex flex-1 flex-col">
 			<div className="flex min-h-12 items-center justify-between gap-3 sm:gap-4 lg:gap-8">
-				<GameProgress round={quizz.round} nbRound={quizz.nbRound} />
+				<GameProgress
+					round={quizz.round}
+					nbRound={quizz.nbRound}
+					rounds={rounds}
+					score={score}
+				/>
 				{source === "deezer" ? <DeezerCredit /> : null}
 				<VolumeControl
 					defaultVolume={DEFAULT_VOLUME}
@@ -70,7 +67,7 @@ const SoloQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 					rules="A song plays. Find its title among four, as fast as you can."
 					settings={quizz.round === 1 ? <NbRoundInput /> : null}
 					actions={
-						SHOWS_ROOMS && quizz.round === 1 ? (
+						quizz.round === 1 ? (
 							<Button asChild size="lg" variant="secondary">
 								<Link href={roomPath({ source, id: playlistId }, NEW_ROOM)}>
 									Play with friends
@@ -95,7 +92,12 @@ const SoloQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 							/>
 						) : null}
 					</div>
-					<Answers question={question} choiceId={choiceId} onChoose={answer} />
+					<Answers
+						choices={question?.choices}
+						answerId={(choiceId && question?.answerId) || null}
+						choiceId={choiceId}
+						onChoose={answer}
+					/>
 				</div>
 			)}
 

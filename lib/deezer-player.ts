@@ -104,6 +104,13 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 			} finally {
 				clearTimeout(timer);
 			}
+			// Previews always play from their start
+			return 0;
+		},
+
+		stop() {
+			wanted = "";
+			audio.pause();
 		},
 
 		setVolume(volume) {

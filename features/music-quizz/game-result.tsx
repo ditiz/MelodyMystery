@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { playlistPath } from "@/lib/music-source";
 import { PIGMENTS } from "@/lib/pigments";
 import { MAX_POINTS } from "@/lib/quizz";
-import { cn } from "@/lib/utils";
 import { playlistAtom, roundsAtom, scoreAtom } from "@/state/music-quizz";
 import CopyLinkButton from "./copy-link-button";
+import RoundList from "./round-list";
 
 const verdictFor = (part: number) => {
 	if (part >= 0.9) return "Perfect pitch";
@@ -86,39 +86,7 @@ const GameResult = () => {
 				</div>
 			</section>
 
-			<section>
-				<h2 className="headline mb-5 text-3xl lg:text-4xl">What was playing</h2>
-				<ol className="gap-x-16 lg:columns-2">
-					{rounds.map(({ name, correct, points }, i) => {
-						return (
-							<li
-								// biome-ignore lint/suspicious/noArrayIndexKey: a round is its position
-								key={i}
-								className="flex break-inside-avoid items-baseline gap-4 border-b py-3"
-							>
-								<span className="w-6 shrink-0 text-muted-foreground tabular-nums">
-									{i + 1}
-								</span>
-								<span className="min-w-0 flex-1">
-									<span className="font-semibold">{name.song}</span>{" "}
-									<span className="text-muted-foreground">
-										{name.artist}
-										{name.original ? ` (${name.original})` : null}
-									</span>
-								</span>
-								<span
-									className={cn(
-										"shrink-0 tabular-nums",
-										correct ? "font-semibold" : "text-muted-foreground",
-									)}
-								>
-									{correct ? `+${points}` : "Missed"}
-								</span>
-							</li>
-						);
-					})}
-				</ol>
-			</section>
+			<RoundList rounds={rounds} />
 		</div>
 	);
 };

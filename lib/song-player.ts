@@ -33,8 +33,15 @@ export interface SongPlayer {
 	 * battle: Safari lets a player make sound once a click has reached it.
 	 */
 	unlock: () => void;
-	/** Resolves once the song is audible, rejects with a PlaybackError. */
-	play: (songId: string) => Promise<void>;
+	/**
+	 * Resolves once the song is audible, with the second it started at. Rejects
+	 * with a PlaybackError.
+	 *
+	 * @param start where another device started it. A good place by default.
+	 */
+	play: (songId: string, start?: number) => Promise<number>;
+	/** Silence, until another song is asked. */
+	stop: () => void;
 	/** Tries a song without a sound. Does not disturb the one that plays. */
 	canPlay: (songId: string) => Promise<boolean>;
 	/** From 0 to 100. */

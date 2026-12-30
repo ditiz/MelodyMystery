@@ -1,0 +1,102 @@
+import { useAtomValue } from "jotai";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import Loader from "@/components/ui/Loader";
+import NbRoundInput from "@/features/music-quizz/nb-round-input";
+import type { RoomMusic } from "@/hooks/useRoomMusic";
+import { playlistPath } from "@/lib/music-source";
+import type { RoomGame } from "@/lib/room";
+import { saveRoomMemory } from "@/lib/room-memory";
+import type { Referee } from "@/lib/room-referee";
+import { nbRoundAtom } from "@/state/music-quizz";
+import { PlaceToggle } from "./room-form";
+import RoomInvite from "./room-invite";
+import RoomPlayers from "./room-players";
+import { RoomNote } from "./room-problem";
+
+interface RoomLobbyProps {
+	game: RoomGame;
+	roomId: string;
+	selfId: string;
+	/** Only for the host. */
+	referee: Referee | null;
+	music: RoomMusic;
+	/** What is wrong, if anything. */
+	notes: React.ReactNode;
+	onPickPlaylist: () => void;
+}
+
+/** Between games: who is there, and what comes next. */
+const RoomLobby = ({
+	game,
+	roomId,
+	selfId,
+	referee,
+	music,
+	notes,
+	onPickPlaylist,
+}: RoomLobbyProps) => {
+	const nbRound = useAtomValue(nbRoundAtom);
+	const players = <RoomPlayers players={game.players} selfId={selfId} />;
+
+	if (!referee) {
+		return (
+			<div className="mt-6 flex flex-col gap-7 lg:mt-9">
+				{notes}
+				{players}
+				<Button asChild size="lg" variant="secondary" className="self-start">
+					<Link href="/">Leave</Link>
+				</Button>
+			</div>
+		);
+	}
+
+	return (
+		<div className="mt-6 flex flex-col gap-7 lg:mt-9">
+			{notes}
+			{music.error ? <RoomNote>{music.error}</RoomNote> : null}
+			<div className="flex flex-wrap gap-x-6 gap-y-4">
+				<NbRoundInput />
+				<PlaceToggle
+					value={game.speakers}
+					onChange={(speakers) => {
+						saveRoomMemory({ speakers });
+						referee.changeSpeakers(speakers);
+					}}
+				/>
+			</div>
+			<RoomInvite
+				playlist={game.playlist}
+				roomId={roomId}
+				hostName={game.players[0].name}
+			/>
+			{players}
+			{/* Always in sight: the host watches the players come in */}
+			<div className="flex flex-wrap gap-3 max-lg:sticky max-lg:bottom-4 max-lg:z-10">
+				<Button
+					size="lg"
+					variant={music.isReady ? "highlight" : "secondary"}
+					className="min-w-36 disabled:opacity-100 max-sm:flex-1"
+					disabled={!music.isReady}
+					onClick={() => referee.start(nbRound)}
+				>
+					{music.isReady || music.error ? (
+						"Start"
+					) : (
+						<>
+							<Loader /> Loading
+						</>
+					)}
+				</Button>
+				<Button size="lg" variant="secondary" onClick={onPickPlaylist}>
+					Change playlist
+				</Button>
+			</div>
+			<Button asChild variant="ghost" className="-ml-5 self-start">
+				<Link href={playlistPath(game.playlist)}>Close the room</Link>
+			</Button>
+		</div>
+	);
+};
+
+export default RoomLobby;
