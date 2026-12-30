@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import Loader from "@/components/ui/Loader";
 import { useQuizz } from "@/hooks/useQuizz";
 import { DEFAULT_VOLUME } from "@/hooks/useSongPlayer";
-import { HAS_ROOMS } from "@/lib/constants";
+import { SHOWS_ROOMS } from "@/lib/constants";
 import type { MusicSource } from "@/lib/music-source";
 import { NEW_ROOM, roomPath } from "@/lib/room-link";
 import Answers from "./answers";
@@ -70,7 +70,7 @@ const SoloQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 					rules="A song plays. Find its title among four, as fast as you can."
 					settings={quizz.round === 1 ? <NbRoundInput /> : null}
 					actions={
-						HAS_ROOMS && quizz.round === 1 ? (
+						SHOWS_ROOMS && quizz.round === 1 ? (
 							<Button asChild size="lg" variant="secondary">
 								<Link href={roomPath({ source, id: playlistId }, NEW_ROOM)}>
 									Play with friends
@@ -109,7 +109,7 @@ const SoloQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 	const isRoom = useSearchParams().has("room");
 
-	return HAS_ROOMS && isRoom ? (
+	return isRoom ? (
 		<Room playlist={{ source, id: playlistId }} />
 	) : (
 		<SoloQuizz source={source} playlistId={playlistId} />

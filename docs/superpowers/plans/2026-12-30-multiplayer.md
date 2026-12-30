@@ -15,7 +15,7 @@
 - Words: Room, Host, Scoreboard. A player who joins is never a "guest". Never "quiz" on screen.
 - `appId` is `melody-mystery.vercel.app`, `maxUsers` is 8, a `RoomGame` stays under 16 KiB.
 - Links: `/quizz/<id>?room=<room>` and `/quizz/deezer/<id>?room=<room>`. Existing links do not change.
-- Hidden until Task 6: rooms only exist in development or with `NEXT_PUBLIC_ROOMS=1` at build time. In production `?room=` is then ignored.
+- Hidden until Task 6: "Play with friends" only shows in development or with `NEXT_PUBLIC_ROOMS=1` at build time. In production, `?room=new` opens a room, for the trial on phones.
 - A solo game does not load the code of rooms: `next/dynamic` for the screens, `import()` for Trystero.
 - Only the host calls `getName`. No network in the tests. Biome clean. Commit on `main`, stage files by name, never push.
 
@@ -81,7 +81,7 @@
 
 ### Task 3: The screens
 
-**Files:** Create `features/room/{room,room-form,room-invite,room-players}.tsx`, `features/music-quizz/playlist-intro.tsx`. Modify `lib/constants.ts` (`HAS_ROOMS`), `features/music-quizz/{music-quizz,game-intro,copy-link-button}.tsx`.
+**Files:** Create `features/room/{room,room-form,room-invite,room-players}.tsx`, `features/music-quizz/playlist-intro.tsx`. Modify `lib/constants.ts` (`SHOWS_ROOMS`), `features/music-quizz/{music-quizz,game-intro,copy-link-button}.tsx`.
 
 - [x] `PlaylistIntro`: the cover, the name and the text of the Start screen, taken out of `GameIntro` and shared.
 - [x] "Play with friends" on the Start screen of a blind test links to `?room=new`: a name, "Where is everyone?" (In the same room, Each at home), "Open the room". The address then holds the room id, without a new page.
