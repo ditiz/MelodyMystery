@@ -612,6 +612,12 @@
 		"styles": ["hits", "french"]
 	},
 	{
+		"id": "PLiNVoBckLqLlWNghs5xedJ2oMHNup0A5v",
+		"name": "Disney in French",
+		"description": "Hits from Disney films, mostly in French",
+		"styles": ["screen", "french"]
+	},
+	{
 		"id": "RDCLAK5uy_nwGVTzraBvAR-wPGHBPeqp4Qb139ns16Y",
 		"name": "Disney in English",
 		"description": "Disney songs of the 21st century",
