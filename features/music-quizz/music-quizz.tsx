@@ -1,9 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import Loader from "@/components/ui/Loader";
 import { useQuizz } from "@/hooks/useQuizz";
 import { DEFAULT_VOLUME } from "@/hooks/useSongPlayer";
+import { HAS_ROOMS } from "@/lib/constants";
 import type { MusicSource } from "@/lib/music-source";
+import { NEW_ROOM, roomPath } from "@/lib/room-link";
 import Answers from "./answers";
 import DeezerCredit from "./deezer-credit";
 import GameIntro from "./game-intro";
@@ -13,12 +20,22 @@ import NextButton from "./next-button";
 import Readout from "./readout";
 import VolumeControl from "./volume-control";
 
+// A game played alone does not need any of it
+const Room = dynamic(() => import("@/features/room/room"), {
+	ssr: false,
+	loading: () => (
+		<div className="grid flex-1 place-items-center">
+			<Loader className="h-16 *:w-4" />
+		</div>
+	),
+});
+
 interface MusicQuizzProps {
 	source: MusicSource;
 	playlistId: string;
 }
 
-const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
+const SoloQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 	const quizz = useQuizz({ source, id: playlistId });
 	const { phase, question, choiceId, answer } = quizz;
 	const isWaiting = phase === "loading" || phase === "ready";
@@ -52,6 +69,15 @@ const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 					playlist={{ source, id: playlistId }}
 					rules="A song plays. Find its title among four, as fast as you can."
 					settings={quizz.round === 1 ? <NbRoundInput /> : null}
+					actions={
+						HAS_ROOMS && quizz.round === 1 ? (
+							<Button asChild size="lg" variant="secondary">
+								<Link href={roomPath({ source, id: playlistId }, NEW_ROOM)}>
+									Play with friends
+								</Link>
+							</Button>
+						) : null
+					}
 					controls="Answer with the mouse or keys 1 to 4."
 					isLoading={phase === "loading"}
 					isResuming={quizz.round > 1}
@@ -76,6 +102,17 @@ const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 			{/* The title and the video would give the answer away */}
 			<div ref={quizz.containerRef} className="offstage" inert />
 		</article>
+	);
+};
+
+/** Alone, or with friends when the address has a room. */
+const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
+	const isRoom = useSearchParams().has("room");
+
+	return HAS_ROOMS && isRoom ? (
+		<Room playlist={{ source, id: playlistId }} />
+	) : (
+		<SoloQuizz source={source} playlistId={playlistId} />
 	);
 };
 

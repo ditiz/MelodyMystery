@@ -1,0 +1,59 @@
+import { useEffect, useState, ViewTransition } from "react";
+import Cover from "@/components/cover";
+import type { PlaylistRef } from "@/lib/music-source";
+import { getHistory } from "@/lib/playlist-history";
+import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
+
+/** Presets have a name, and so do the playlists already played here. */
+export function usePlaylistName({ source, id }: PlaylistRef) {
+	const preset = PLAYLIST_PRESETS[source].find((p) => p.id === id)?.name;
+	const [saved, setSaved] = useState<string>();
+
+	useEffect(() => {
+		const entry = getHistory().find((e) => e.source === source && e.id === id);
+		setSaved(entry?.name);
+	}, [source, id]);
+
+	return preset ?? saved ?? "Mystery playlist";
+}
+
+interface PlaylistIntroProps {
+	playlist: PlaylistRef & { name: string };
+	/** The cover moves once there is something to wait for. */
+	playing: boolean;
+	text: React.ReactNode;
+	children?: React.ReactNode;
+}
+
+/** The sleeve of a playlist, and what to do with it. */
+const PlaylistIntro = ({
+	playlist,
+	playing,
+	text,
+	children,
+}: PlaylistIntroProps) => (
+	<section className="flex flex-1 flex-col justify-center gap-6 py-4 lg:flex-row lg:items-center lg:gap-16 lg:py-8">
+		<ViewTransition
+			name={`cover-${playlist.source}-${playlist.id}`}
+			share="cover"
+			default="none"
+		>
+			<Cover
+				playlist={playlist}
+				playing={playing}
+				className="w-full max-w-[min(30rem,60dvh)] max-lg:max-w-48"
+			/>
+		</ViewTransition>
+		<div className="max-w-xl">
+			<h1 className="headline break-words text-4xl lg:text-7xl">
+				{playlist.name}
+			</h1>
+			<p className="mt-3 text-pretty text-lg text-muted-foreground lg:mt-5 lg:text-xl">
+				{text}
+			</p>
+			{children}
+		</div>
+	</section>
+);
+
+export default PlaylistIntro;

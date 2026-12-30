@@ -128,7 +128,9 @@ The room comes first so that the connection is tried on real phones, on Wi-Fi an
 ## Limits
 
 - Trystero's guide says that 10 to 15% of connections cannot be direct: strict company or school networks, some mobile networks, some VPNs. Those players cannot join. This version has no relay for them.
-- The public relays are run by volunteers and come and go. Trystero uses five at once.
+- The public relays are run by volunteers and come and go. The game uses eight at once: of the five Trystero takes by itself, two were down on 2026-12-30.
+- Coming back to a room, or "Try again", reloads the page. Relays repeat the last seconds to the same page, which then answers old calls and gets in 15 seconds later or more. Players press Join again.
+- Two devices whose clocks differ by more than 10 seconds do not understand each other. The player is told.
 - Rooms need HTTPS: production or `localhost`, not an address like `192.168.1.20`. To be two players on one computer, one must be in a private window.
 - Browsers are linked directly, so each player's IP address can be seen by the others, as in any peer-to-peer game.
 - Nothing stops a player who opens the developer tools from reading the id of the song or from sending a perfect time.

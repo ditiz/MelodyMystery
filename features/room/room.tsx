@@ -1,0 +1,276 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import Loader from "@/components/ui/Loader";
+import DeezerCredit from "@/features/music-quizz/deezer-credit";
+import PlaylistIntro, {
+	usePlaylistName,
+} from "@/features/music-quizz/playlist-intro";
+import { useIsLate, useRoomConnection } from "@/hooks/useRoomConnection";
+import { useRoomHost } from "@/hooks/useRoomHost";
+import { type PlaylistRef, playlistPath } from "@/lib/music-source";
+import { changeSpeakers, type Speakers } from "@/lib/room";
+import type { RoomTarget } from "@/lib/room-connection";
+import { isRoomId, NEW_ROOM, newRoomName, roomPath } from "@/lib/room-link";
+import { readRoomMemory, saveRoomMemory } from "@/lib/room-memory";
+import RoomForm, { PlaceToggle } from "./room-form";
+import RoomInvite from "./room-invite";
+import RoomPlayers from "./room-players";
+import { HOST_PROBLEMS, PROBLEMS, RoomNote } from "./room-problem";
+
+const RULES = "A song plays. Find its title among four, as fast as you can.";
+/** To be on the list of the host, once they are reached. */
+const SEAT_TIMEOUT = 10_000;
+
+interface RoomScreenProps {
+	playlist: PlaylistRef & { name: string };
+	playing?: boolean;
+	text: React.ReactNode;
+	children?: React.ReactNode;
+}
+
+const RoomScreen = ({
+	playlist,
+	playing = false,
+	text,
+	children,
+}: RoomScreenProps) => (
+	<article className="gutter flex flex-1 flex-col">
+		<div className="flex min-h-12 items-center justify-end">
+			{playlist.source === "deezer" ? <DeezerCredit /> : null}
+		</div>
+		<PlaylistIntro playlist={playlist} playing={playing} text={text}>
+			{children}
+		</PlaylistIntro>
+	</article>
+);
+
+const PlayAlone = ({ playlist }: { playlist: PlaylistRef }) => (
+	<Button asChild size="lg" variant="secondary">
+		<Link href={playlistPath(playlist)}>Play alone</Link>
+	</Button>
+);
+
+interface OpenRoomProps {
+	playlist: PlaylistRef & { name: string };
+	onOpen: (name: string) => void;
+}
+
+const OpenRoom = ({ playlist, onOpen }: OpenRoomProps) => {
+	const [speakers, setSpeakers] = useState(() => readRoomMemory().speakers);
+
+	return (
+		<RoomScreen
+			playlist={playlist}
+			text={`Play it with friends, each on their own device. ${RULES}`}
+		>
+			<RoomForm
+				submitLabel="Open the room"
+				onSubmit={(name) => {
+					saveRoomMemory({ speakers });
+					onOpen(name);
+				}}
+			>
+				<PlaceToggle value={speakers} onChange={setSpeakers} />
+			</RoomForm>
+		</RoomScreen>
+	);
+};
+
+interface JoinedRoomProps {
+	playlist: PlaylistRef & { name: string };
+	target: RoomTarget;
+	/** Null until the player has given one here. */
+	name: string | null;
+	onName: (name: string) => void;
+}
+
+const JoinedRoom = ({
+	playlist,
+	target,
+	name: givenName,
+	onName,
+}: JoinedRoomProps) => {
+	const { connection, game, isHostHere, failure } = useRoomConnection(target);
+	const roomId = connection?.roomId;
+	const isHost = !!connection?.isHost;
+	// The host who reloads the page is not asked again
+	const name = givenName ?? (isHost ? readRoomMemory().name || null : null);
+
+	const { change } = useRoomHost(connection, name, playlist.name);
+
+	useEffect(() => {
+		if (name) connection?.profiles.set({ name }).catch(console.warn);
+	}, [connection, name]);
+
+	// A new room only gets its id once it is open. The page must not change.
+	const path = roomId ? roomPath(playlist, roomId) : null;
+	useEffect(() => {
+		if (path) window.history.replaceState(null, "", path);
+	}, [path]);
+
+	const isSeated = !!game?.players.some(({ id }) => id === connection?.selfId);
+	const isUnseated = useIsLate(
+		!!name && !!game && isHostHere && !isSeated,
+		SEAT_TIMEOUT,
+	);
+
+	const retry = () => window.location.reload();
+	const shown = { ...playlist, name: game?.playlistName ?? playlist.name };
+	const hostName = game?.players[0].name;
+
+	// The host stays in the room, whatever happens to the others
+	if (failure && !isHost && !(name && game)) {
+		return (
+			<RoomScreen playlist={shown} text={PROBLEMS[failure]}>
+				<div className="mt-6 flex flex-wrap gap-3 lg:mt-9">
+					<Button size="lg" variant="highlight" onClick={retry}>
+						Try again
+					</Button>
+					<PlayAlone playlist={playlist} />
+				</div>
+			</RoomScreen>
+		);
+	}
+
+	if (isHost && !name) {
+		return (
+			<RoomScreen playlist={shown} text={RULES}>
+				<RoomForm submitLabel="Back to the room" onSubmit={onName} />
+			</RoomScreen>
+		);
+	}
+
+	if (!connection || !game || (!isHostHere && !name)) {
+		return (
+			<RoomScreen
+				playlist={shown}
+				text="Players are linked directly to each other. It takes a few seconds."
+			>
+				<p
+					role="status"
+					className="mt-6 flex items-center gap-4 font-semibold text-lg lg:mt-9"
+				>
+					<Loader />
+					{"newRoom" in target ? "Opening the room" : "Looking for the room"}
+				</p>
+			</RoomScreen>
+		);
+	}
+
+	if (!name) {
+		return (
+			<RoomScreen
+				playlist={shown}
+				playing
+				text={`${hostName} invites you to a blind test. ${RULES}`}
+			>
+				<RoomForm submitLabel="Join" onSubmit={onName} />
+			</RoomScreen>
+		);
+	}
+
+	const setSpeakers = (speakers: Speakers) => {
+		saveRoomMemory({ speakers });
+		change((current) => changeSpeakers(current, speakers));
+	};
+	const hostProblem = isHost && failure ? HOST_PROBLEMS[failure] : null;
+
+	return (
+		<RoomScreen
+			playlist={shown}
+			playing
+			text={
+				isHost
+					? RULES
+					: `You are in. ${hostName} starts the game. ${
+							game.speakers === "host"
+								? "The music plays on their device."
+								: "The music plays on every device."
+						}`
+			}
+		>
+			<div className="mt-6 flex flex-col gap-7 lg:mt-9">
+				{hostProblem ? (
+					<RoomNote onRetry={failure === "no-relay" ? retry : undefined}>
+						{hostProblem}
+					</RoomNote>
+				) : null}
+				{!isHostHere ? (
+					<RoomNote onRetry={retry}>
+						{hostName} cannot be reached. You are back in the game as soon as
+						they are.
+					</RoomNote>
+				) : null}
+				{isUnseated ? (
+					<RoomNote onRetry={retry}>{PROBLEMS["wrong-clock"]}</RoomNote>
+				) : null}
+
+				{isHost ? (
+					<>
+						<PlaceToggle value={game.speakers} onChange={setSpeakers} />
+						<RoomInvite
+							playlist={playlist}
+							roomId={connection.roomId}
+							hostName={name}
+						/>
+					</>
+				) : null}
+				<RoomPlayers players={game.players} selfId={connection.selfId} />
+
+				{isHost ? (
+					<p className="text-muted-foreground">
+						Starting a game comes next. For now, check that everyone gets in.
+					</p>
+				) : null}
+				<Button asChild size="lg" variant="secondary" className="self-start">
+					<Link href={isHost ? playlistPath(playlist) : "/"}>
+						{isHost ? "Close the room" : "Leave"}
+					</Link>
+				</Button>
+			</div>
+		</RoomScreen>
+	);
+};
+
+/** A blind test with friends, each in their own browser. */
+const Room = ({ playlist }: { playlist: PlaylistRef }) => {
+	// Only read once: the address of a new room changes when it is open
+	const roomId = useSearchParams().get("room") ?? NEW_ROOM;
+	const [target, setTarget] = useState<RoomTarget | null>(() =>
+		roomId === NEW_ROOM ? null : { roomId },
+	);
+	const [name, setName] = useState<string | null>(null);
+	const named = { ...playlist, name: usePlaylistName(playlist) };
+
+	if (!target) {
+		return (
+			<OpenRoom
+				playlist={named}
+				onOpen={(name) => {
+					setName(name);
+					setTarget({ newRoom: newRoomName() });
+				}}
+			/>
+		);
+	}
+
+	if ("roomId" in target && !isRoomId(target.roomId)) {
+		return (
+			<RoomScreen playlist={named} text={PROBLEMS["broken-link"]}>
+				<div className="mt-6 lg:mt-9">
+					<PlayAlone playlist={playlist} />
+				</div>
+			</RoomScreen>
+		);
+	}
+
+	return (
+		<JoinedRoom playlist={named} target={target} name={name} onName={setName} />
+	);
+};
+
+export default Room;

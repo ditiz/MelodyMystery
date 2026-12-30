@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { BattleKind } from "@/lib/battle";
 import { gameLink, type PlaylistRef } from "@/lib/music-source";
+import { roomLink } from "@/lib/room-link";
 
 const LABELS = {
 	idle: "Copy game link",
@@ -14,9 +15,11 @@ const RESET_AFTER = 2500;
 interface CopyLinkButtonProps {
 	playlist: PlaylistRef;
 	battle?: BattleKind;
+	/** To play in this room, instead of alone. */
+	roomId?: string;
 }
 
-const CopyLinkButton = ({ playlist, battle }: CopyLinkButtonProps) => {
+const CopyLinkButton = ({ playlist, battle, roomId }: CopyLinkButtonProps) => {
 	const [status, setStatus] = useState<keyof typeof LABELS>("idle");
 
 	useEffect(() => {
@@ -27,8 +30,11 @@ const CopyLinkButton = ({ playlist, battle }: CopyLinkButtonProps) => {
 
 	const copy = async () => {
 		try {
+			const { origin } = window.location;
 			await navigator.clipboard.writeText(
-				gameLink(playlist, window.location.origin, battle),
+				roomId
+					? roomLink(playlist, origin, roomId)
+					: gameLink(playlist, origin, battle),
 			);
 			setStatus("copied");
 		} catch {

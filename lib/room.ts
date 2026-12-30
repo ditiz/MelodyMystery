@@ -17,7 +17,6 @@ export interface RoomPlayer extends Profile {
  * when nothing changes.
  */
 export interface RoomGame {
-	phase: "lobby";
 	speakers: Speakers;
 	/** Playlists that are not presets only have a name on the host's device. */
 	playlistName: string;
@@ -42,7 +41,7 @@ export const openGame = (
 	host: RoomPlayer,
 	speakers: Speakers,
 	playlistName: string,
-): RoomGame => ({ phase: "lobby", speakers, playlistName, players: [host] });
+): RoomGame => ({ speakers, playlistName, players: [host] });
 
 export const changeSpeakers = (game: RoomGame, speakers: Speakers): RoomGame =>
 	game.speakers === speakers ? game : { ...game, speakers };

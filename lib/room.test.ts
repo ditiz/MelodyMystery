@@ -56,7 +56,6 @@ describe("isProfile", () => {
 describe("the lobby", () => {
 	test("opens with the host", () => {
 		expect(lobby()).toEqual({
-			phase: "lobby",
 			speakers: "host",
 			playlistName: "80s Hits",
 			players: [HOST],

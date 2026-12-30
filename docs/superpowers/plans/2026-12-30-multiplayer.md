@@ -58,8 +58,8 @@
 - `roomPath(playlist, room): string`, `roomLink(playlist, origin, room): string`, `NEW_ROOM = "new"`
 - `readRoomMemory(): { name: string; speakers: Speakers }`, `saveRoomMemory(memory)`
 
-- [ ] Failing tests: names are trimmed, inner spaces joined, cut at 20 characters; `isProfile` refuses `null`, a number, `""`, `"   "` and 21 characters; seating twice does not add a second player; a player who comes back is no longer away; functions return the same object when nothing changes (no useless message); a room id cut anywhere is refused; `~` is not encoded in the link; both sources.
-- [ ] Implement, tests pass, commit `feat: add the rules and links of a room`.
+- [x] Failing tests: names are trimmed, inner spaces joined, cut at 20 characters; `isProfile` refuses `null`, a number, `""`, `"   "` and 21 characters; seating twice does not add a second player; a player who comes back is no longer away; functions return the same object when nothing changes (no useless message); a room id cut anywhere is refused; `~` is not encoded in the link; both sources.
+- [x] Implement, tests pass, commit `feat: add the rules and links of a room`.
 
 ### Task 2: The connection
 
@@ -73,22 +73,22 @@
 - `useRoomConnection(target | null): { connection, game, isHostHere, failure, retry }`
 - `useRoomHost(connection, { name, speakers, playlistName })`
 
-- [ ] `bun add trystero uqr`.
-- [ ] One tab per room and browser: hold `navigator.locks` under the room id while connected, wait 3 seconds for it (a reload frees it late), then fail with `open-elsewhere`.
-- [ ] A new connection waits for the last `leave()` to end.
-- [ ] `not-found` after 20 seconds without the host, `no-direct-link` instead when Trystero reported `peer-connect-failed`. Both go away by themselves if the host shows up.
-- [ ] Try it with two real browsers in Task 3, commit with it.
+- [x] `bun add trystero uqr`.
+- [x] One tab per room and browser: hold `navigator.locks` under the room id while connected, wait 3 seconds for it (a reload frees it late), then fail with `open-elsewhere`.
+- [x] ~~A new connection waits for the last `leave()` to end.~~ Coming back to a room reloads the page (see the limits in the spec).
+- [x] `not-found` after 20 seconds without the host, `no-direct-link` instead when Trystero reported `peer-connect-failed`. Both go away by themselves if the host shows up.
+- [x] Try it with two real browsers in Task 3, commit with it.
 
 ### Task 3: The screens
 
 **Files:** Create `features/room/{room,room-form,room-invite,room-players}.tsx`, `features/music-quizz/playlist-intro.tsx`. Modify `lib/constants.ts` (`HAS_ROOMS`), `features/music-quizz/{music-quizz,game-intro,copy-link-button}.tsx`.
 
-- [ ] `PlaylistIntro`: the cover, the name and the text of the Start screen, taken out of `GameIntro` and shared.
-- [ ] "Play with friends" on the Start screen of a blind test links to `?room=new`: a name, "Where is everyone?" (In the same room, Each at home), "Open the room". The address then holds the room id, without a new page.
-- [ ] Host: QR code, copy, share (where the browser has it), players, the way of playing. The others: invitation with the name of the host, Join, then the players and "`<host>` starts the game".
-- [ ] Every failure has its sentence, and "Try again" when trying again can help. Host gone: the screen stays, with a message.
-- [ ] In two browsers, Chromium and WebKit, on a production build: open, join, a third player, leave, reload of a player, reload of the host, second tab, cut link, wrong room, both themes, phone and desktop sizes. A solo game loads no code of rooms.
-- [ ] Commit `feat: open a room and join it from another browser`.
+- [x] `PlaylistIntro`: the cover, the name and the text of the Start screen, taken out of `GameIntro` and shared.
+- [x] "Play with friends" on the Start screen of a blind test links to `?room=new`: a name, "Where is everyone?" (In the same room, Each at home), "Open the room". The address then holds the room id, without a new page.
+- [x] Host: QR code, copy, share (where the browser has it), players, the way of playing. The others: invitation with the name of the host, Join, then the players and "`<host>` starts the game".
+- [x] Every failure has its sentence, and "Try again" when trying again can help. Host gone: the screen stays, with a message.
+- [x] In two browsers, Chromium and WebKit, on a production build: open, join, a third player, leave, reload of a player, reload of the host, second tab, cut link, wrong room, both themes, phone and desktop sizes. A solo game loads no code of rooms.
+- [x] Commit `feat: open a room and join it from another browser`.
 
 **STOP.** Trial on real phones through an HTTPS tunnel. Mathieu decides to go on, or to add a relay first.
 
