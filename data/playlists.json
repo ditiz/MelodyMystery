@@ -613,9 +613,15 @@
 	},
 	{
 		"id": "RDCLAK5uy_nwGVTzraBvAR-wPGHBPeqp4Qb139ns16Y",
-		"name": "Disney",
+		"name": "Disney in English",
 		"description": "Disney songs of the 21st century",
 		"styles": ["screen"]
+	},
+	{
+		"id": "PLE69Py_2y7Vq4T28CNEHcUXTa6bd03Lkp",
+		"name": "Disney in Hindi",
+		"description": "Disney classics, in Hindi",
+		"styles": ["screen", "indian"]
 	},
 	{
 		"id": "RDCLAK5uy_m7lPvSqMhf3jITap1dAptuHHpzMeeGd4Y",

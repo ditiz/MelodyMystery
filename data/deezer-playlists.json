@@ -67,9 +67,21 @@
 	},
 	{
 		"id": "613860315",
-		"name": "Disney",
+		"name": "Disney in French",
 		"description": "Disney classics, in French",
 		"styles": ["screen", "french"]
+	},
+	{
+		"id": "11817251201",
+		"name": "Disney in English",
+		"description": "Disney classics, in English",
+		"styles": ["screen"]
+	},
+	{
+		"id": "15821821561",
+		"name": "Disney in Hindi",
+		"description": "Songs from recent Disney films, in Hindi",
+		"styles": ["screen", "indian"]
 	},
 	{
 		"id": "754776991",
