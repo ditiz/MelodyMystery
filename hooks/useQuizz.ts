@@ -74,7 +74,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 
 			try {
 				const [choices] = await Promise.all([
-					buildChoices(answerId, playlistRef.current, player.getName),
+					buildChoices(answerId, playlistRef.current, player),
 					player.play(answerId),
 				]);
 				if (playerRef.current !== player) return;

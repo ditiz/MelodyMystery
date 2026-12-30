@@ -1,4 +1,5 @@
-import { type SongName, squash } from "./song-title";
+import type { SongPlayer } from "./song-player";
+import { artistKey, type SongName, squash } from "./song-title";
 
 export interface Choice {
 	id: string;
@@ -15,6 +16,8 @@ export interface RoundResult {
 
 export const NB_CHOICES = 4;
 export const MAX_POINTS = 100;
+/** Songs to try before an artist can be there twice. */
+const MAX_TRIES = 12;
 
 /** Seconds of music a player should get before the video runs out. */
 const MIN_CLIP = 30;
@@ -75,35 +78,66 @@ const tellApart = (choices: Choice[]) =>
 
 /**
  * The answer plus three other songs of the playlist, in random order. Songs
- * whose name is unknown or already on screen are passed over. Returns null
+ * whose name is unknown or already on screen are passed over, and those of an
+ * artist already on screen only come when there is nobody else. Returns null
  * when the playlist cannot fill the four buttons.
  */
 export async function buildChoices(
 	answerId: string,
 	playlist: readonly string[],
-	getName: (id: string) => Promise<SongName | null>,
+	{ readName, getName }: Pick<SongPlayer, "readName" | "getName">,
 ): Promise<Choice[] | null> {
 	const others = shuffle(playlist.filter((id) => id !== answerId));
-	const answer = await getName(answerId);
-	if (!answer) return null;
+	const choices: Choice[] = [];
+	const artists = new Set<string>();
+	const repeats: string[] = [];
 
-	const choices: Choice[] = [{ id: answerId, name: answer }];
 	const isOnScreen = (name: SongName) =>
 		choices.some(
 			(choice) =>
 				labelOf(choice.name) === labelOf(name) &&
 				squash(choice.name.noise) === squash(name.noise),
 		);
+	const isRepeat = ({ artist }: SongName) => artists.has(artistKey(artist));
 
-	while (choices.length < NB_CHOICES && others.length > 0) {
-		const batch = others.splice(0, NB_CHOICES - choices.length);
-		const names = await Promise.all(batch.map(getName));
+	const show = (id: string, read: SongName, name: SongName) => {
+		choices.push({ id, name });
+		// Apple may have changed the name of the artist: know them by both
+		for (const { artist } of [read, name]) {
+			const key = artistKey(artist);
+			if (key) artists.add(key);
+		}
+	};
 
-		batch.forEach((id, i) => {
-			const name = names[i];
-			if (name && !isOnScreen(name)) choices.push({ id, name });
-		});
-	}
+	const fill = async (ids: string[], canRepeat: boolean) => {
+		while (choices.length < NB_CHOICES && ids.length > 0) {
+			const batch = ids.splice(0, NB_CHOICES - choices.length);
+			const songs = await Promise.all(
+				batch.map(async (id) => {
+					const read = await readName(id);
+					// Do not ask Apple about a song that will not be shown
+					const isOut = !read || (!canRepeat && isRepeat(read));
+					return { id, read, name: isOut ? read : await getName(id) };
+				}),
+			);
+
+			for (const { id, read, name } of songs) {
+				if (!read || !name) continue;
+				if (!canRepeat && (isRepeat(read) || isRepeat(name))) repeats.push(id);
+				else if (!isOnScreen(name)) show(id, read, name);
+			}
+		}
+	};
+
+	const [read, answer] = await Promise.all([
+		readName(answerId),
+		getName(answerId),
+	]);
+	if (!read || !answer) return null;
+	show(answerId, read, answer);
+
+	await fill(others.splice(0, MAX_TRIES), false);
+	await fill([...repeats, ...others], true);
 
 	return choices.length === NB_CHOICES ? shuffle(tellApart(choices)) : null;
 }

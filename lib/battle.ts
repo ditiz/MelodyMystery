@@ -1,5 +1,5 @@
 import { shuffle } from "./quizz";
-import { type SongName, squash } from "./song-title";
+import { artistKey, nameKey, type SongName } from "./song-title";
 
 export type BattleKind = "artists" | "songs";
 export type BattleFormat = "bracket" | "winner-stays";
@@ -10,8 +10,6 @@ export type BattleSize = (typeof BATTLE_SIZES)[number];
 export const MIN_CONTENDERS = 4;
 /** The winner, the finalist and the two semi-finalists. */
 const NB_RANKED = 4;
-
-const NOBODY = new Set(["variousartists", "multiinterpretes"]);
 
 export interface Contender {
 	name: string;
@@ -26,12 +24,8 @@ export interface Duel {
 	first: 0 | 1;
 }
 
-const groupKey = (kind: BattleKind, { artist, song }: SongName) => {
-	// Some artists have no letters in their name: "!!!"
-	const who = squash(artist) || artist;
-	if (kind === "songs") return `${who}/${squash(song) || song}`;
-	return NOBODY.has(who) ? "" : who;
-};
+const groupKey = (kind: BattleKind, { artist, song }: SongName) =>
+	kind === "songs" ? `${nameKey(artist)}/${nameKey(song)}` : artistKey(artist);
 
 /** Everyone a playlist can bring to a battle. */
 export function findContenders(

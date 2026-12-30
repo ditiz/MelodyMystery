@@ -79,6 +79,17 @@ export const squash = (text: string) =>
 		.replaceAll("&", "and")
 		.replace(/[^\p{L}\p{N}]+/gu, "");
 
+/** Some names have no letters at all: "!!!" */
+export const nameKey = (name: string) => squash(name) || name;
+
+const NOBODY = new Set(["variousartists", "multiinterpretes"]);
+
+/** The same for two songs of one artist. Empty when nobody knows who it is. */
+export const artistKey = (artist: string) => {
+	const key = nameKey(artist);
+	return NOBODY.has(key) ? "" : key;
+};
+
 const isNoise = (extra: string) =>
 	HAS_ADDED.test(extra) && !HAS_VARIANT.test(extra);
 
