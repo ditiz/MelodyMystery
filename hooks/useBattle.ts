@@ -273,7 +273,11 @@ export function useBattle(playlist: PlaylistRef, kind: BattleKind) {
 		ranking,
 		sound,
 		setVolume,
-		start: () => goTo([]),
+		start() {
+			// The first song is asked once the duel is ready, maybe after this click
+			playerRef.current?.unlock();
+			goTo([]);
+		},
 		listen,
 		choose({ seat }: Side) {
 			if (!isChoosing || Date.now() - shownAtRef.current < CHOICE_DELAY) return;

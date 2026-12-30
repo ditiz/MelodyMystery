@@ -76,6 +76,8 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 		// Those without a preview never get here
 		canPlay: async (songId) => songs.has(songId),
 
+		unlock: () => audio.load(),
+
 		async play(songId) {
 			wanted = songId;
 			await renew(songId);

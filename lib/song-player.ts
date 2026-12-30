@@ -28,6 +28,11 @@ export interface SongPlayer {
 	 * be seen. Null when it is unknown, which keeps the song out of the game.
 	 */
 	getName: (songId: string) => Promise<SongName | null>;
+	/**
+	 * To call in a click when the first song is only asked after it, as in a
+	 * battle: Safari lets a player make sound once a click has reached it.
+	 */
+	unlock: () => void;
 	/** Resolves once the song is audible, rejects with a PlaybackError. */
 	play: (songId: string) => Promise<void>;
 	/** Tries a song without a sound. Does not disturb the one that plays. */

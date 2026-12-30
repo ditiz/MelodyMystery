@@ -7,11 +7,17 @@ const realAudio = globalThis.Audio;
 /** Links that were played, in order. */
 let played: string[];
 
+/** Times the audio element was loaded with nothing to play. */
+let nbLoads: number;
+
 /** An audio element that plays anything at once. */
 class SilentAudio {
 	src = "";
 	play = async () => {
 		played.push(this.src);
+	};
+	load = () => {
+		nbLoads++;
 	};
 }
 
@@ -29,6 +35,7 @@ beforeEach(() => {
 	urls = [];
 	answers = [];
 	played = [];
+	nbLoads = 0;
 	globalThis.Audio = SilentAudio as unknown as typeof Audio;
 	globalThis.fetch = (async (url: string) => {
 		urls.push(url);
@@ -46,6 +53,13 @@ test("asks for as many hits as the game wants", async () => {
 	const player = await createDeezerPlayer();
 	expect(await player.loadPlaylist("42", 25)).toEqual(["1"]);
 	expect(urls).toEqual(["/api/deezer/playlists/42?hits=25"]);
+});
+
+test("lets a click reach the audio element before any song is asked", async () => {
+	const player = await createDeezerPlayer();
+	player.unlock();
+	expect(nbLoads).toBe(1);
+	expect(played).toEqual([]);
 });
 
 test("still knows the songs of the game when the list changes on the way", async () => {

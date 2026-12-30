@@ -148,6 +148,11 @@ export async function createYoutubePlayer(
 			player.cuePlaylist({ listType: "playlist", list: playlistId });
 			return pickHits(await playlist.promise, HITS[playlistId], nbHits);
 		},
+		// YouTube starts on its playlist, and is stopped before it has any sound
+		unlock() {
+			player.playVideo();
+			player.stopVideo();
+		},
 		play(videoId) {
 			failSong("refused");
 			const current = {
