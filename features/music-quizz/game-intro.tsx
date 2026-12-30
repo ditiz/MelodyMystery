@@ -5,6 +5,7 @@ import Loader from "@/components/ui/Loader";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { getHistory } from "@/lib/playlist-history";
 import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
+import CopyLinkButton from "./copy-link-button";
 
 /** Presets have a name, and so do the playlists already played here. */
 function usePlaylistName({ source, id }: PlaylistRef) {
@@ -59,23 +60,26 @@ const GameIntro = ({
 						Answer with the mouse or keys 1 to 4.
 					</span>
 				</p>
-				<Button
-					size="lg"
-					variant={isLoading ? "secondary" : "highlight"}
-					className="mt-7 min-w-44 disabled:opacity-100 lg:mt-10"
-					disabled={isLoading}
-					onClick={onStart}
-				>
-					{isLoading ? (
-						<>
-							<Loader /> Loading
-						</>
-					) : isResuming ? (
-						"Keep playing"
-					) : (
-						"Start"
-					)}
-				</Button>
+				<div className="mt-7 flex flex-wrap gap-3 lg:mt-10">
+					<Button
+						size="lg"
+						variant={isLoading ? "secondary" : "highlight"}
+						className="min-w-44 disabled:opacity-100"
+						disabled={isLoading}
+						onClick={onStart}
+					>
+						{isLoading ? (
+							<>
+								<Loader /> Loading
+							</>
+						) : isResuming ? (
+							"Keep playing"
+						) : (
+							"Start"
+						)}
+					</Button>
+					<CopyLinkButton playlist={playlist} />
+				</div>
 			</div>
 		</section>
 	);

@@ -23,14 +23,21 @@ const PlaylistLinkHelp = ({ source }: { source: MusicSource }) => {
 			</PopoverTrigger>
 			<PopoverContent align="end" className="w-80 text-sm leading-relaxed">
 				<p>
-					Open a public playlist on {SOURCE_LABELS[source]} and copy its link.
-					It looks like this:
+					Open a {source === "youtube" ? "public or unlisted" : "public"}{" "}
+					playlist on {SOURCE_LABELS[source]} and copy its link. It looks like
+					this:
 				</p>
 				<p className="my-3 break-all rounded-lg bg-secondary px-3 py-2 font-mono text-xs leading-normal">
 					{before}
 					<strong>{id}</strong>
 				</p>
 				<p>The part in bold is the id. It works on its own too.</p>
+				{source === "youtube" ? (
+					<p className="mt-3 border-t pt-3">
+						Is yours private? Set it to <strong>Unlisted</strong> on YouTube. It
+						stays out of search, but anyone with the link can open it.
+					</p>
+				) : null}
 			</PopoverContent>
 		</Popover>
 	);

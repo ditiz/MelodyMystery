@@ -1,8 +1,9 @@
 # Melody Mystery
 
 Guess the song from a YouTube or Deezer playlist. Choose the music source, then
-pick a preset or paste any public playlist link: each round plays an extract, you choose between four titles, and
-the faster you answer the more points you get.
+pick a preset or paste the link of a public playlist (unlisted works too on
+YouTube): each round plays an extract, you choose between four titles, and the
+faster you answer the more points you get.
 
 Live at [melody-mystery.vercel.app](https://melody-mystery.vercel.app).
 

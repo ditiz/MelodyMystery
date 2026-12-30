@@ -11,6 +11,7 @@ import { MAX_POINTS } from "@/lib/quizz";
 import { splitTitle } from "@/lib/song-title";
 import { cn } from "@/lib/utils";
 import { playlistAtom, roundsAtom, scoreAtom } from "@/state/music-quizz";
+import CopyLinkButton from "./copy-link-button";
 
 const verdictFor = (part: number) => {
 	if (part >= 0.9) return "Perfect pitch";
@@ -81,6 +82,7 @@ const GameResult = () => {
 						<Button asChild size="lg" variant="secondary">
 							<Link href="/">Change playlist</Link>
 						</Button>
+						<CopyLinkButton playlist={playlist} />
 					</div>
 				</div>
 			</section>
