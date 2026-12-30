@@ -38,11 +38,17 @@ two, chosen by the setting on the home page:
 - `lib/youtube-player.ts` wraps the YouTube iframe player. The playlist is only
   used to list video ids (200 at most, a YouTube limit); after that each song is
   loaded by id, so YouTube never moves to another song on its own.
-  Titles come from YouTube's oEmbed endpoint (`lib/youtube-titles.ts`).
+  Titles come from YouTube's oEmbed endpoint (`lib/youtube-names.ts`).
 - `lib/deezer-player.ts` plays Deezer's 30 seconds previews in an audio element.
   Deezer refuses calls from browsers, so `app/api/deezer` makes them. Preview
   links last 15 minutes and are renewed during long games. Tracks without a
   preview are left out.
+
+Our playlists made for one artist only play the hits of the artist, 25 in a blind
+test and 40 in a battle (`lib/hits.ts`). Deezer gives them to the server. For
+YouTube, `python3 scripts/youtube-hits.py` writes the most viewed videos in
+`data/youtube-hits.json`: run it after adding such a playlist, and from time to
+time to follow new songs.
 
 The rest does not know which source is playing:
 

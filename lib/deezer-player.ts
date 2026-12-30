@@ -17,12 +17,13 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 	audio.loop = true;
 
 	let playlistUrl = "";
+	let hitsUrl = "";
 	const songs = new Map<string, DeezerSong & { givenAt: number }>();
 	const names = new Map<string, Promise<SongName>>();
 	let wanted = "";
 
-	const fetchSongs = async () => {
-		const response = await fetch(playlistUrl);
+	const fetchSongs = async (url: string) => {
+		const response = await fetch(url);
 		if (response.status === 404) {
 			throw new Error("Playlist not found or private");
 		}
@@ -34,6 +35,19 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 		for (const song of list) songs.set(song.id, { ...song, givenAt });
 	};
 
+	const isOld = (songId: string) => {
+		const song = songs.get(songId);
+		return !!song && Date.now() - song.givenAt > REFRESH_AFTER;
+	};
+
+	/** If it fails the old links may still have a few minutes left. */
+	const renew = async (songId: string) => {
+		// The game may have started with the hits or, without them, the playlist
+		for (const url of [hitsUrl, playlistUrl]) {
+			if (isOld(songId)) await fetchSongs(url).catch(() => {});
+		}
+	};
+
 	const readName = (songId: string) => {
 		const song = songs.get(songId);
 		return song ? nameFrom(song.artist, song.title) : null;
@@ -41,9 +55,10 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 
 	return {
 		async loadPlaylist(playlistId, nbHits) {
-			playlistUrl = `/api/deezer/playlists/${playlistId}?hits=${nbHits}`;
+			playlistUrl = `/api/deezer/playlists/${playlistId}?hits=0`;
+			hitsUrl = `/api/deezer/playlists/${playlistId}?hits=${nbHits}`;
 			songs.clear();
-			await fetchSongs();
+			await fetchSongs(hitsUrl);
 			return [...songs.keys()];
 		},
 
@@ -63,11 +78,7 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 
 		async play(songId) {
 			wanted = songId;
-			const { givenAt = Date.now() } = songs.get(songId) ?? {};
-			if (Date.now() - givenAt > REFRESH_AFTER) {
-				// If it fails the old links may still have a few minutes left
-				await fetchSongs().catch(() => {});
-			}
+			await renew(songId);
 
 			const song = songs.get(songId);
 			// Another one may have been asked while the links were renewed

@@ -5,13 +5,14 @@ export const BATTLE_HITS = 40;
 /** With fewer than this, a playlist is played as it is. */
 export const MIN_HITS = 10;
 
-/** The number of hits written in a URL, as many as possible if it is wrong. */
-export function readNbHits(text: string | null) {
-	const nbHits = Number(text);
-	return Number.isInteger(nbHits) && nbHits > 0 && nbHits <= BATTLE_HITS
-		? nbHits
+/**
+ * The number of hits written in a URL, as many as possible if it is wrong. With
+ * 0, the playlist is wanted as it is.
+ */
+export const readNbHits = (text: string | null) =>
+	/^\d+$/.test(text ?? "") && Number(text) <= BATTLE_HITS
+		? Number(text)
 		: BATTLE_HITS;
-}
 
 /**
  * The hits of a playlist, most popular first. Songs come and go: only those

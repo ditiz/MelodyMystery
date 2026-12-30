@@ -88,6 +88,36 @@ describe("fetchArtistHits", () => {
 		]);
 	});
 
+	test("counts the parts of a song as one", async () => {
+		expect(
+			await hitsAmong(
+				25,
+				"Another Brick in the Wall, Pt. 2",
+				"Another Brick in the Wall, Pt. 1",
+				"Tum Kya Mile",
+				"Tum Kya Mile, Pt. 1",
+				"Party",
+			),
+		).toEqual(["Another Brick in the Wall, Pt. 2", "Tum Kya Mile", "Party"]);
+	});
+
+	test("leaves out a medley of songs that are there", async () => {
+		expect(
+			await hitsAmong(
+				25,
+				"One More Time / Aerodynamic",
+				"One More Time",
+				'"Heroes" / "Helden"',
+				'"Heroes"',
+				"Drowned World / Substitute for Love",
+			),
+		).toEqual([
+			"One More Time",
+			'"Heroes"',
+			"Drowned World / Substitute for Love",
+		]);
+	});
+
 	test("leaves Christmas out, but not Santa Rosa", async () => {
 		expect(
 			await hitsAmong(
@@ -97,6 +127,10 @@ describe("fetchArtistHits", () => {
 				"Mon plus beau Noël",
 				"Santa Claus Is Coming To Town",
 				"Peace On Earth / Little Drummer Boy",
+				"Santa Baby",
+				"O Holy Night",
+				"Feliz Navidad",
+				"Jingle Bell Rock",
 				"Santa Rosa",
 			),
 		).toEqual(["Santa Rosa"]);
@@ -126,6 +160,12 @@ describe("fetchSongs", () => {
 		expect(titles(await fetchSongs(QUEEN, 25))).toEqual(["From the playlist"]);
 		expect(log).toHaveBeenCalledTimes(1);
 		log.mockRestore();
+	});
+
+	test("gives the playlist of an artist preset when no hits are asked", async () => {
+		replyWith(tracksOf(...songs(60)));
+		expect(await fetchSongs(QUEEN, 0)).toHaveLength(60);
+		expect(fetchSpy.mock.lastCall?.[0]).toContain(`/playlist/${QUEEN}/`);
 	});
 
 	test("does not touch the other playlists", async () => {

@@ -35,7 +35,8 @@ const NOT_FOUND = 800;
 
 /** They are at the top every December, whoever sings them. */
 const CHRISTMAS =
-	/christmas|xmas|no[eë]l|jingle bells|santa claus|let it snow|little drummer boy/i;
+	/christmas|xmas|no[eë]l|jingle bell|santa (claus|baby)|let it snow|drummer boy|(holy|silent) night|feliz navidad|winter wonderland|minuit,? chr[eé]tien|douce nuit/i;
+const LAST_PART = /,? (pt|part)\.? \d+$/i;
 
 /** Those that have a preview, or null when Deezer does not know the list. */
 async function fetchTracks(path: string): Promise<DeezerSong[] | null> {
@@ -64,27 +65,37 @@ async function fetchTracks(path: string): Promise<DeezerSong[] | null> {
 export const fetchPlaylistSongs = (playlistId: string) =>
 	fetchTracks(`playlist/${playlistId}/tracks?limit=${MAX_SONGS}`);
 
-/** The most popular songs of an artist, first one first, each one once. */
+/**
+ * The most popular songs of an artist, first one first. Each one is there once,
+ * in one version: with two, two answers would be right.
+ */
 export async function fetchArtistHits(artistId: number, nbHits: number) {
 	const songs = await fetchTracks(`artist/${artistId}/top?limit=${MAX_TOP}`);
 
 	const hits = new Map<string, DeezerSong>();
 	for (const song of songs ?? []) {
 		if (CHRISTMAS.test(song.title)) continue;
-		const key = nameKey(nameFrom(song.artist, song.title).song);
+		const { song: name } = nameFrom(song.artist, song.title);
+		const key = nameKey(name.replace(LAST_PART, ""));
 		if (!hits.has(key)) hits.set(key, song);
 	}
-	return [...hits.values()].slice(0, nbHits);
+
+	const isMedley = ({ title }: DeezerSong) => {
+		const parts = title.split(" / ");
+		return parts.length > 1 && parts.some((part) => hits.has(nameKey(part)));
+	};
+	return [...hits.values()].filter((song) => !isMedley(song)).slice(0, nbHits);
 }
 
 /**
  * What to play for a playlist. Those we made for one artist miss many of their
- * hits, so the hits are played instead when there are enough of them.
+ * hits, so the hits are played instead when there are enough of them. With no
+ * hits asked, the playlist is given as it is.
  */
 export async function fetchSongs(playlistId: string, nbHits: number) {
 	const preset = PLAYLIST_PRESETS.deezer.find(({ id }) => id === playlistId);
 
-	if (preset?.artistId) {
+	if (preset?.artistId && nbHits > 0) {
 		try {
 			const hits = await fetchArtistHits(preset.artistId, nbHits);
 			if (hits.length >= MIN_HITS) return hits;

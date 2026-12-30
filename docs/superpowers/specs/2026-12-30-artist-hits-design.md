@@ -51,6 +51,8 @@ Views replace the first idea, which was to look for Deezer's hits in the titles 
 - The game asks for a number of hits when it loads a playlist (`?hits=25`), so the server and the YouTube player do the cutting. There is no rule in `lib/quizz.ts` for it, and `lib/deezer-player.ts` changes: it also remembers the songs of the game when the hits change on the way.
 - The four choices no longer need four different artists on an artist preset. Guest songs filled every wrong answer, and the only one named after the artist was the right one.
 - When the last songs of the list refuse to play, the game goes around again. It used to stop there, which a list of 25 makes likely on YouTube.
+- Two versions of a song, or a medley of songs that are there ("Around the World / Harder, Better, Faster, Stronger"), made two answers right. They are left out, on YouTube too. There, medleys are only used to fill a big battle.
+- `?hits=0` gives the playlist of an artist preset as it is. The player uses it to renew the links of a game that started without the hits.
 - YouTube takes the script for a robot now and then. It asks again until every video has answered, so it can take a few minutes.
 
 ## Approaches

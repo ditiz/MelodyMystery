@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { BLIND_TEST_HITS } from "@/lib/hits";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { isForOneArtist } from "@/lib/playlist-presets";
-import { buildChoices, type Choice, scoreFor, shuffle } from "@/lib/quizz";
+import {
+	buildChoices,
+	type Choice,
+	createSongQueue,
+	type SongQueue,
+	scoreFor,
+} from "@/lib/quizz";
 import { PlaybackError } from "@/lib/song-player";
 import { nbRoundAtom, playlistAtom, roundsAtom } from "@/state/music-quizz";
 import { useSongPlayer } from "./useSongPlayer";
@@ -33,7 +39,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const setRounds = useSetAtom(roundsAtom);
 
 	const playlistRef = useRef<string[]>([]);
-	const queueRef = useRef<string[]>([]);
+	const queueRef = useRef<SongQueue>(null);
 
 	const [phase, setPhase] = useState<QuizzPhase>("loading");
 	const [round, setRound] = useState(1);
@@ -45,7 +51,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 		BLIND_TEST_HITS,
 		(_player, songIds) => {
 			playlistRef.current = songIds;
-			queueRef.current = shuffle(songIds);
+			queueRef.current = createSongQueue(songIds);
 			setPhase("ready");
 		},
 	);
@@ -58,7 +64,8 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	/** Go through the shuffled playlist until a song plays. */
 	const playNextSong = async () => {
 		const player = playerRef.current;
-		if (!player) return;
+		const queue = queueRef.current;
+		if (!player || !queue) return;
 
 		setPhase("searching");
 		setQuestion(null);
@@ -66,17 +73,8 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 
 		let timeouts = 0;
 		let withoutChoices = 0;
-		// The songs left may all refuse to play: every other one gets a chance too
-		let triesLeft = queueRef.current.length + playlistRef.current.length;
 
-		while (triesLeft > 0) {
-			triesLeft--;
-			// Go around again
-			if (queueRef.current.length === 0) {
-				queueRef.current = shuffle(playlistRef.current);
-			}
-			const answerId = queueRef.current[0];
-
+		for (const answerId of queue.search()) {
 			try {
 				const [choices] = await Promise.all([
 					buildChoices(
@@ -89,13 +87,13 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 				]);
 				if (playerRef.current !== player) return;
 
-				queueRef.current.shift();
 				if (!choices) {
 					withoutChoices++;
 					if (withoutChoices === MAX_WITHOUT_CHOICES) break;
 					continue;
 				}
 
+				queue.done(answerId);
 				setQuestion({ answerId, choices, startedAt: Date.now() });
 				setPhase("guessing");
 				return;
@@ -103,7 +101,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 				if (playerRef.current !== player) return;
 
 				if (error instanceof PlaybackError && error.reason === "autoplay") {
-					// Keep the song in the queue, the next click will play it
+					// It stays first in the queue, the next click will play it
 					setPhase("ready");
 					return;
 				}
@@ -117,9 +115,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 						return;
 					}
 				}
-
 				// This one will not play here, try the next
-				queueRef.current.shift();
 			}
 		}
 

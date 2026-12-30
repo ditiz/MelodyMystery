@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	buildChoices,
+	createSongQueue,
 	hasEnoughLeft,
 	pickStart,
 	scoreFor,
@@ -24,6 +25,68 @@ test("shuffle keeps every item and leaves the input alone", () => {
 	const input = [...ids];
 	expect(shuffle(input).toSorted()).toEqual(ids);
 	expect(input).toEqual(ids);
+});
+
+describe("createSongQueue", () => {
+	/** Looks for a song like the game does, and says what was tried. */
+	const search = (
+		queue: ReturnType<typeof createSongQueue>,
+		plays: (id: string) => boolean,
+	) => {
+		const tried: string[] = [];
+		for (const id of queue.search()) {
+			tried.push(id);
+			if (plays(id)) {
+				queue.done(id);
+				return { found: id, tried };
+			}
+		}
+		return { found: null, tried };
+	};
+
+	test("asks every song before one comes back", () => {
+		const queue = createSongQueue(ids);
+		const found = ids.map(() => search(queue, () => true).found);
+		expect(found.toSorted()).toEqual(ids);
+	});
+
+	test("goes around again when the songs left refuse to play", () => {
+		repeat(() => {
+			const queue = createSongQueue(ids);
+			const onlyA = (id: string) => id === "a";
+			expect(search(queue, onlyA).found).toBe("a");
+			expect(search(queue, onlyA).found).toBe("a");
+		});
+	});
+
+	test("tries each song once, then gives up", () => {
+		const queue = createSongQueue(ids);
+		search(queue, () => true);
+		search(queue, () => true);
+
+		const { found, tried } = search(queue, () => false);
+		expect(found).toBeNull();
+		expect(tried.toSorted()).toEqual(ids);
+	});
+
+	test("does not ask the same song twice in a row", () => {
+		repeat(() => {
+			const queue = createSongQueue(["a", "b", "c"]);
+			const found = Array.from({ length: 9 }, () => search(queue, () => true));
+			for (let i = 1; i < found.length; i++)
+				expect(found[i].found).not.toBe(found[i - 1].found);
+		});
+	});
+
+	test("keeps the song that waits for a click", () => {
+		const queue = createSongQueue(ids);
+		const [blocked] = queue.search();
+		expect(search(queue, () => true).found).toBe(blocked);
+	});
+
+	test("has nothing to ask from an empty playlist", () => {
+		expect(search(createSongQueue([]), () => true).found).toBeNull();
+	});
 });
 
 describe("pickStart", () => {

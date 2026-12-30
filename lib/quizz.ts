@@ -36,6 +36,44 @@ export function shuffle<T>(items: readonly T[]): T[] {
 	return result;
 }
 
+/** Songs in random order, around and around. */
+export function createSongQueue(songIds: readonly string[]) {
+	let queue = shuffle(songIds);
+	let lastDone: string | undefined;
+
+	return {
+		/**
+		 * The songs to try until one plays, each one once. The one where the search
+		 * stops stays first, unless it is done.
+		 */
+		*search() {
+			const tried = new Set<string>();
+
+			while (true) {
+				if (queue.length === 0) {
+					queue = shuffle(songIds.filter((id) => !tried.has(id)));
+					// Not the song that was just heard, if there is another one
+					if (queue[0] === lastDone) queue.push(...queue.splice(0, 1));
+				}
+				const [songId] = queue;
+				if (!songId) return;
+
+				tried.add(songId);
+				yield songId;
+				queue.shift();
+			}
+		},
+
+		/** This one was heard: it only comes back after all the others. */
+		done(songId: string) {
+			queue = queue.filter((id) => id !== songId);
+			lastDone = songId;
+		},
+	};
+}
+
+export type SongQueue = ReturnType<typeof createSongQueue>;
+
 /**
  * Where to start in a video. Past the intro when the length allows it (or is
  * not known yet), otherwise anywhere that leaves enough music to guess from.

@@ -61,7 +61,9 @@ test("still knows the songs of the game when the list changes on the way", async
 	await player.play("1");
 	await player.play("2");
 	expect(await player.readName("1")).toMatchObject({ song: "Song 1" });
-	expect(urls).toHaveLength(2);
+	// The hits, then the playlist: song 1 is in neither
+	expect(urls).toHaveLength(3);
+	expect(played).toEqual(["old", "new"]);
 });
 
 test("asks again for a song whose link was not renewed with the others", async () => {
@@ -81,4 +83,21 @@ test("asks again for a song whose link was not renewed with the others", async (
 	await player.play("2");
 	expect(played).toEqual(["new 2", "new 1", "newer 2"]);
 	expect(urls).toHaveLength(3);
+});
+
+test("renews a song of the playlist when the server only gives hits", async () => {
+	setSystemTime(new Date("2026-12-30T10:00:00Z"));
+	answers = [
+		// Deezer had no hits to give when the game started
+		Response.json([songOf("1", "old 1")]),
+		Response.json([songOf("2", "new 2")]),
+		Response.json([songOf("1", "new 1")]),
+	];
+	const player = await createDeezerPlayer();
+	await player.loadPlaylist("42", 25);
+
+	setSystemTime(new Date("2026-12-30T10:11:00Z"));
+	await player.play("1");
+	expect(played).toEqual(["new 1"]);
+	expect(urls.at(-1)).toBe("/api/deezer/playlists/42?hits=0");
 });
