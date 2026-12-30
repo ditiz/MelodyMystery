@@ -81,4 +81,12 @@ describe("layoutLettering", () => {
 		const [accented] = layoutLettering(["É"], box, flat);
 		expect(accented.size).toBeLessThan(plain.size);
 	});
+
+	test("keeps the tail of a Q inside the box", () => {
+		const [o] = layoutLettering(["O"], box, flat);
+		const [q] = layoutLettering(["Q"], box, flat);
+		expect(o.y).toBe(100);
+		expect(q.y).toBeLessThan(100);
+		expect(q.size).toBeLessThan(o.size);
+	});
 });
