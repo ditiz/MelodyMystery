@@ -75,6 +75,10 @@ const RoomInvite = ({ playlist, roomId, hostName }: RoomInviteProps) => {
 				<p className="max-w-[24ch] text-pretty text-lg">
 					Friends scan this code, or open the link.
 				</p>
+				<p className="max-w-[32ch] text-pretty text-muted-foreground">
+					Then come back here: they only get in while this page is on your
+					screen.
+				</p>
 				<CopyLinkButton playlist={playlist} roomId={roomId} />
 				{"share" in navigator ? (
 					<Button size="lg" variant="secondary" onClick={share}>

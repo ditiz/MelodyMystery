@@ -13,6 +13,7 @@ import { useIsLate, useRoomConnection } from "@/hooks/useRoomConnection";
 import { useRoomHost } from "@/hooks/useRoomHost";
 import { useRoomMusic } from "@/hooks/useRoomMusic";
 import { useRoomRound } from "@/hooks/useRoomRound";
+import { useTapGuard } from "@/hooks/useTapGuard";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { type PlaylistRef, playlistPath } from "@/lib/music-source";
 import type { RoomPlaylist } from "@/lib/room";
@@ -132,9 +133,10 @@ const JoinedRoom = ({
 		playlist,
 		music.findSong,
 	);
-	const round = useRoomRound(connection, game, music);
+	const round = useRoomRound(connection, game, music, !!name);
 	const phase = game?.phase ?? "lobby";
-	useWakeLock(phase !== "lobby");
+	// Also in the lobby: nobody gets in while the host's phone is asleep
+	useWakeLock(!!name);
 
 	const [isPicking, setIsPicking] = useState(false);
 	const pickPlaylist = () => setIsPicking(true);
@@ -145,6 +147,11 @@ const JoinedRoom = ({
 			window.scrollTo(0, 0);
 		},
 		[referee],
+	);
+
+	const step = name ? phase : "form";
+	const guardTaps = useTapGuard(
+		isPicking ? "picking" : step === "guessing" ? null : step,
 	);
 
 	useEffect(() => {
@@ -309,7 +316,9 @@ const JoinedRoom = ({
 
 	return (
 		<>
-			{screen()}
+			<div className="contents" onClickCapture={guardTaps}>
+				{screen()}
+			</div>
 			{/* It stays there from one game to the next, with its sound allowed */}
 			<div ref={music.containerRef} className="offstage" inert />
 		</>

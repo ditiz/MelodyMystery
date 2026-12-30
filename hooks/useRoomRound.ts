@@ -13,6 +13,7 @@ export function useRoomRound(
 	connection: RoomConnection | null,
 	game: RoomGame | null,
 	music: RoomMusic,
+	hasName: boolean,
 ) {
 	/** The round that has started here. */
 	const [begun, setBegun] = useState<{
@@ -79,9 +80,11 @@ export function useRoomRound(
 		else listen();
 	});
 	const canStart = !song || music.isReady || !!music.error;
+	// Not while they are still typing their name
+	const isSeated = !!me && hasName;
 	useEffect(() => {
-		if (phase === "guessing" && roundId && canStart) start();
-	}, [phase, roundId, canStart]);
+		if (phase === "guessing" && roundId && canStart && isSeated) start();
+	}, [phase, roundId, canStart, isSeated]);
 
 	// The host's device goes from a song to the next by itself
 	const isQuiet =

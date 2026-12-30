@@ -15,7 +15,8 @@ export const PROBLEMS: Record<RoomFailure, string> = {
 		"One of the two networks refuses direct links between players. Try with another one: Wi-Fi instead of mobile data, or the reverse.",
 	"wrong-clock":
 		"The host is there, but the two devices do not agree on the time. Set both clocks to automatic, then try again.",
-	"not-found": "Nobody answers. The host may have closed the page.",
+	"not-found":
+		"The host does not answer yet. Ask them to go back to the page of the room and keep it on their screen: you get in as soon as they do.",
 };
 
 interface RoomNoteProps {

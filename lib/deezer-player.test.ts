@@ -23,6 +23,9 @@ class SilentAudio {
 	pause = () => {
 		nbPauses++;
 	};
+	removeAttribute = () => {
+		this.src = "";
+	};
 }
 
 const songOf = (id: string, preview: string) => ({
@@ -141,6 +144,20 @@ test("stops, even a song that was about to play", async () => {
 	player.stop();
 	expect(nbPauses).toBe(1);
 	expect(playing).rejects.toMatchObject({ reason: "refused" });
+	await playing.catch(() => {});
+	expect(played).toEqual([]);
+});
+
+test("does not start a song once the game is left", async () => {
+	setSystemTime(new Date("2026-12-30T10:00:00Z"));
+	answers = [Response.json([songOf("1", "old")])];
+	const player = await createDeezerPlayer();
+	await player.loadPlaylist("42", 25);
+
+	setSystemTime(new Date("2026-12-30T10:11:00Z"));
+	answers = [Response.json([songOf("1", "new")])];
+	const playing = player.play("1");
+	player.destroy();
 	await playing.catch(() => {});
 	expect(played).toEqual([]);
 });

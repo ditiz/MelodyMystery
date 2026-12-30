@@ -62,9 +62,9 @@ export function createReferee(
 
 		onTrouble(null);
 		const found = await findSong(isOutdated);
-		if (isOutdated() || !found) return;
-		if (typeof found === "string") {
-			onTrouble(found);
+		if (isOutdated()) return;
+		if (!found || typeof found === "string") {
+			onTrouble(found ?? "timeout");
 			return;
 		}
 

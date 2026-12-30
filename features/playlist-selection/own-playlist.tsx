@@ -44,12 +44,15 @@ const OwnPlaylist = ({ typed, onPlayed, onChoose }: OwnPlaylistProps) => {
 	// Not before leaving: the presets would show up for an instant
 	const isPlayedRef = useRef(false);
 	const onPlayedRef = useRef(onPlayed);
-	useEffect(
-		() => () => {
+	/** Opening a share link takes a moment: a game may have started since. */
+	const isLeftRef = useRef(false);
+	useEffect(() => {
+		isLeftRef.current = false;
+		return () => {
+			isLeftRef.current = true;
 			if (isPlayedRef.current) onPlayedRef.current();
-		},
-		[],
-	);
+		};
+	}, []);
 
 	if (typed.is === "other link") {
 		return (
@@ -73,6 +76,7 @@ const OwnPlaylist = ({ typed, onPlayed, onChoose }: OwnPlaylistProps) => {
 			typed.is === "playlist"
 				? typed.playlist
 				: await openShareLink(typed.link);
+		if (isLeftRef.current) return;
 		if (!playlist) {
 			setErrors([
 				{

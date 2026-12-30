@@ -118,6 +118,7 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 		},
 
 		destroy() {
+			wanted = "";
 			audio.pause();
 			audio.removeAttribute("src");
 			audio.load();

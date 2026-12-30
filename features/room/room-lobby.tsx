@@ -54,7 +54,11 @@ const RoomLobby = ({
 	return (
 		<div className="mt-6 flex flex-col gap-7 lg:mt-9">
 			{notes}
-			{music.error ? <RoomNote>{music.error}</RoomNote> : null}
+			{music.error ? (
+				<RoomNote onRetry={() => window.location.reload()}>
+					{music.error}
+				</RoomNote>
+			) : null}
 			<div className="flex flex-wrap gap-x-6 gap-y-4">
 				<NbRoundInput />
 				<PlaceToggle

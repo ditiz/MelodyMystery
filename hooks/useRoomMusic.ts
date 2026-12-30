@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BLIND_TEST_HITS } from "@/lib/hits";
 import { type PlaylistRef, playlistPath } from "@/lib/music-source";
 import { findNextSong, type LoadedPlaylist } from "@/lib/next-song";
@@ -42,6 +42,10 @@ export function useRoomMusic(playlist: PlaylistRef | null) {
 		(error) => setLoaded({ path, error }),
 	);
 	const { playerRef } = player;
+
+	// The same playlist can come back later: it has to be loaded again
+	// biome-ignore lint/correctness/useExhaustiveDependencies: each playlist has its player
+	useEffect(() => () => setLoaded(undefined), [path]);
 
 	return {
 		containerRef: player.containerRef,

@@ -15,7 +15,7 @@ const songOf = (answerId: string): FoundSong => ({
 });
 
 /** Mathieu, Léa and Tom. Songs come in this order. */
-function setup(...found: (FoundSong | SearchFailure)[]) {
+function setup(...found: (FoundSong | SearchFailure | null)[]) {
 	const sent: RoomGame[] = [];
 	const troubles: (SearchFailure | null)[] = [];
 	const searches: (() => boolean)[] = [];
@@ -25,7 +25,7 @@ function setup(...found: (FoundSong | SearchFailure)[]) {
 			send: (game) => sent.push(game),
 			findSong: async (isOutdated) => {
 				searches.push(isOutdated);
-				return found.shift() ?? songOf("a");
+				return found.length ? (found.shift() ?? null) : songOf("a");
 			},
 			onTrouble: (trouble) => troubles.push(trouble),
 		},
@@ -157,6 +157,15 @@ test("tells the host when no song plays, and can try again", async () => {
 	await referee.search();
 	expect(last()).toMatchObject({ phase: "guessing", round: 1 });
 	expect(troubles.at(-1)).toBeNull();
+});
+
+// The playlist is loading again, for example
+test("does not search forever when nothing can be played yet", async () => {
+	const { referee, last, troubles } = setup(null);
+	await referee.start(1);
+	expect(troubles.at(-1)).toBe("timeout");
+	await referee.search();
+	expect(last().phase).toBe("guessing");
 });
 
 test("forgets the search when the game is stopped", async () => {

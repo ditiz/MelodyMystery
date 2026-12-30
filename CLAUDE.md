@@ -42,6 +42,8 @@ There is no database, no server of ours and no environment variable. Everything 
 - `useRoomMusic` is what this device plays, `useRoomRound` is the round as this device lives it: each one counts its points from its own first sound. Only the host asks for names (`getName`).
 - The page must not change while a room is open: links are cut when it does. The address follows with `history.replaceState`, and the host chooses the next playlist in the same page (`onChoose` of the preset browser).
 - Coming back to a room reloads the page. Relays repeat the last seconds to a page they know, which then answers old calls and loses 15 seconds or more.
+- A phone stops the page of a host who goes to another app, to send the link for example: nobody gets in until they come back. The screens say so, and `useWakeLock` keeps the phone awake.
+- The screens of a room replace each other in one page: `useTapGuard` ignores taps for a moment after each change, or the second tap of a double tap on Join would press Leave.
 - One tab per room and browser (`navigator.locks`): Trystero takes two tabs for the same person. To test with two players on one computer, use a private window.
 
 All three get their player from `hooks/useSongPlayer.ts`, and a blind test finds its songs with `lib/next-song.ts`, alone or in a room.
@@ -78,4 +80,5 @@ All three get their player from `hooks/useSongPlayer.ts`, and a blind test finds
 - Deezer has fewer previews on the production server than from other countries: some playlists have 40 at home and none there. Before adding a Deezer preset, count them at `https://melody-mystery.vercel.app/api/deezer/playlists/<id>`.
 - Many videos refuse to be embedded and nothing says so beforehand: oEmbed answers normally for them. The only way to know is to try to play them.
 - Deezer's terms forbid commercial use and require its logo to be visible (`features/music-quizz/deezer-credit.tsx`). Ads or payments would break them.
+- iPhones before iOS 17.4 have no `Promise.withResolvers` nor `AbortSignal.any`, and Next does not add them. `lib/old-browsers.ts` does, from `instrumentation-client.ts`. The WebKit of Playwright is always the latest one and shows nothing of it: check newer features on caniuse, and add them there.
 - `agentRules: false` in `next.config.ts` stops `next dev` from writing an `AGENTS.md`.
