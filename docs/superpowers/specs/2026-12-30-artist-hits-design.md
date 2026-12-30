@@ -46,6 +46,13 @@ Views replace the first idea, which was to look for Deezer's hits in the titles 
 - In a browser: a blind test on both sources, and a song battle of 32.
 - Once deployed: count the songs of the 35 Deezer presets on the live site. Of the hits that could be checked beforehand, 456 of 494 have a preview there. Stromae is the weakest, with 8 of 18.
 
+## What changed while building it
+
+- The game asks for a number of hits when it loads a playlist (`?hits=25`), so the server and the YouTube player do the cutting. There is no rule in `lib/quizz.ts` for it, and `lib/deezer-player.ts` changes: it also remembers the songs of the game when the hits change on the way.
+- The four choices no longer need four different artists on an artist preset. Guest songs filled every wrong answer, and the only one named after the artist was the right one.
+- When the last songs of the list refuse to play, the game goes around again. It used to stop there, which a list of 25 makes likely on YouTube.
+- YouTube takes the script for a robot now and then. It asks again until every video has answered, so it can take a few minutes.
+
 ## Approaches
 
 - **A. Play the top songs of the artist. Picked.** The only one that brings back the missing hits, and it stays up to date by itself on Deezer. Costs: a script to run from time to time for YouTube.

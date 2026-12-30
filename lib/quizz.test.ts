@@ -214,3 +214,21 @@ describe("buildChoices", () => {
 		expect(choices?.map((c) => c.id).toSorted()).toEqual(["0", "1", "2", "3"]);
 	});
 });
+
+test("the guests of a one-artist playlist do not fill every wrong answer", async () => {
+	const own = ["answer", ...Array.from({ length: 8 }, (_, i) => `own ${i}`)];
+	const guests = ["guest 1", "guest 2", "guest 3"];
+	const player = reading(async (id) =>
+		nameFrom(id.startsWith("guest") ? `Artist ${id}` : "Ed Sheeran", id),
+	);
+
+	// The only answer named after the artist would be the right one
+	const draws = await Promise.all(
+		Array.from({ length: 300 }, () =>
+			buildChoices("answer", [...own, ...guests], player, true),
+		),
+	);
+	const isAlone = (choices: Awaited<(typeof draws)[number]>) =>
+		choices?.filter(({ name }) => name.artist === "Ed Sheeran").length === 1;
+	expect(draws.filter(isAlone).length).toBeLessThan(30);
+});

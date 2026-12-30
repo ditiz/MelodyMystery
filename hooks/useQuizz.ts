@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BLIND_TEST_HITS } from "@/lib/hits";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
+import { isForOneArtist } from "@/lib/playlist-presets";
 import { buildChoices, type Choice, scoreFor, shuffle } from "@/lib/quizz";
 import { PlaybackError } from "@/lib/song-player";
 import { nbRoundAtom, playlistAtom, roundsAtom } from "@/state/music-quizz";
@@ -63,20 +64,27 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 		setQuestion(null);
 		setChoiceId(null);
 
-		// More rounds than songs: go around again
-		if (queueRef.current.length === 0) {
-			queueRef.current = shuffle(playlistRef.current);
-		}
-
 		let timeouts = 0;
 		let withoutChoices = 0;
+		// The songs left may all refuse to play: every other one gets a chance too
+		let triesLeft = queueRef.current.length + playlistRef.current.length;
 
-		while (queueRef.current.length > 0) {
+		while (triesLeft > 0) {
+			triesLeft--;
+			// Go around again
+			if (queueRef.current.length === 0) {
+				queueRef.current = shuffle(playlistRef.current);
+			}
 			const answerId = queueRef.current[0];
 
 			try {
 				const [choices] = await Promise.all([
-					buildChoices(answerId, playlistRef.current, player),
+					buildChoices(
+						answerId,
+						playlistRef.current,
+						player,
+						isForOneArtist({ source, id: playlistId }),
+					),
 					player.play(answerId),
 				]);
 				if (playerRef.current !== player) return;

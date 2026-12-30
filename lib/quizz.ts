@@ -79,13 +79,15 @@ const tellApart = (choices: Choice[]) =>
 /**
  * The answer plus three other songs of the playlist, in random order. Songs
  * whose name is unknown or already on screen are passed over, and those of an
- * artist already on screen only come when there is nobody else. Returns null
- * when the playlist cannot fill the four buttons.
+ * artist already on screen only come when there is nobody else, unless the
+ * playlist is made for one artist. Returns null when the playlist cannot fill
+ * the four buttons.
  */
 export async function buildChoices(
 	answerId: string,
 	playlist: readonly string[],
 	{ readName, getName }: Pick<SongPlayer, "readName" | "getName">,
+	isForOneArtist = false,
 ): Promise<Choice[] | null> {
 	const others = shuffle(playlist.filter((id) => id !== answerId));
 	const choices: Choice[] = [];
@@ -136,7 +138,8 @@ export async function buildChoices(
 	if (!read || !answer) return null;
 	show(answerId, read, answer);
 
-	await fill(others.splice(0, MAX_TRIES), false);
+	// There, guests would fill every wrong answer and give the right one away
+	if (!isForOneArtist) await fill(others.splice(0, MAX_TRIES), false);
 	await fill([...repeats, ...others], true);
 
 	return choices.length === NB_CHOICES ? shuffle(tellApart(choices)) : null;

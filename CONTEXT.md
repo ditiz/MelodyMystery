@@ -11,6 +11,10 @@ _Avoid_: Singer, band, group
 **One-artist playlist**:
 A playlist made to listen to a single artist, even if a few others appear in it.
 
+**Hit**:
+One of the most popular songs of an artist. Only used for our one-artist playlists, which play nothing else.
+_Avoid_: Top song, popular song
+
 ## Modes
 
 **Blind test**:

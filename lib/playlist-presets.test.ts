@@ -4,7 +4,11 @@ import youtubeHits from "@/data/youtube-hits.json";
 import { BATTLE_HITS, MIN_HITS } from "./hits";
 import { splitName } from "./lettering";
 import { parsePlaylistLink } from "./playlist-link";
-import { PLAYLIST_PRESETS, presetsFor } from "./playlist-presets";
+import {
+	isForOneArtist,
+	PLAYLIST_PRESETS,
+	presetsFor,
+} from "./playlist-presets";
 import { STYLES } from "./playlist-styles";
 
 describe.each(["youtube", "deezer"] as const)("%s presets", (source) => {
@@ -82,4 +86,11 @@ test("YouTube artist presets have their most viewed videos written down", () => 
 		expect(hits.length).toBeLessThanOrEqual(BATTLE_HITS);
 		expect(new Set(hits).size).toBe(hits.length);
 	}
+});
+
+test("isForOneArtist knows our presets, and nothing else", () => {
+	expect(isForOneArtist({ source: "deezer", id: "4696861764" })).toBe(true);
+	expect(isForOneArtist({ source: "youtube", id: "4696861764" })).toBe(false);
+	expect(isForOneArtist({ source: "deezer", id: "1306931615" })).toBe(false);
+	expect(isForOneArtist({ source: "deezer", id: "42" })).toBe(false);
 });
