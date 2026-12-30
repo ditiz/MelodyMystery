@@ -1,0 +1,8 @@
+<!-- public/logo.svg redrawn on 16 pixels, with wider gaps: scaled down, they would blur -->
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<title>Melody Mystery</title>
+	<path d="M1 3H2A3 3 0 0 1 5 6V15H1Z" fill="#FFC31F" />
+	<path d="M6 6A4 4 0 0 0 4.65 3H7A3 3 0 0 1 10 6V15H6Z" fill="#FF5468" />
+	<path d="M11 6A4 4 0 0 0 7 2V1H12A3 3 0 0 1 15 4V10H11Z" fill="#A970FF" />
+	<circle cx="13" cy="13" r="2" fill="#A970FF" />
+</svg>

@@ -48,6 +48,7 @@ There is no database and no environment variable. Everything runs in the browser
 
 **Design:** everything comes from the three pillars of the logo, seen as an equalizer.
 
+- _Logo_ (`public/logo.svg`) is an "m" whose last leg is a question mark. `app/icon.svg` is the same one redrawn on 16 pixels for browser tabs, with wider gaps. `app/favicon.ico` (16 and 32 from the icon, 48 from the logo) and `app/apple-icon.png` are made from them: update all four together.
 - _Lettering_ (`lib/lettering.ts`, `components/lettering.tsx`) sets words whose letters are bars of different heights: the title, the covers, the points, the score. It uses the width axis of the Anybody font so that strokes are not distorted, and `lib/lettering-metrics.json` so that the layout needs no measuring and works on the server. Run `uv run scripts/lettering-metrics.py` if the font ever changes. It is decorative: write the same text for screen readers next to it.
 - _Covers_ (`lib/cover.ts`) are drawn from the playlist id, so a playlist looks the same everywhere. Presets take turns instead: a test checks that neighbours differ in 2 and 4 columns.
 - _Pillars_ (`features/music-quizz/answers.tsx`, `.pillar` in `globals.css`) are the four answers. They stand on a wide screen and lie down on a narrow one. The text never moves, only the cap does.
