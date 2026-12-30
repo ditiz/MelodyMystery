@@ -29,15 +29,15 @@
 
 ## Files
 
-| File | What it does |
-| ---- | ------------ |
-| `lib/room.ts` | The rules, pure |
-| `lib/room-link.ts` | Room ids and links |
-| `lib/room-connection.ts` | The only file that knows Trystero |
-| `lib/room-memory.ts` | Name and way of playing, in `localStorage` |
+| File                         | What it does                                   |
+| ---------------------------- | ---------------------------------------------- |
+| `lib/room.ts`                | The rules, pure                                |
+| `lib/room-link.ts`           | Room ids and links                             |
+| `lib/room-connection.ts`     | The only file that knows Trystero              |
+| `lib/room-memory.ts`         | Name and way of playing, in `localStorage`     |
 | `hooks/useRoomConnection.ts` | One connection for as long as the page is open |
-| `hooks/useRoomHost.ts` | The referee: who is there, then the rounds |
-| `features/room/` | The screens |
+| `hooks/useRoomHost.ts`       | The referee: who is there, then the rounds     |
+| `features/room/`             | The screens                                    |
 
 ## Step 1: the room
 

@@ -18,10 +18,10 @@ A blind test is better against friends. Today "Copy game link" only shares the p
 
 **Opening a room.** The Start screen of a blind test has a new button, "Play with friends". It asks for a name, and where everyone is:
 
-| Where            | Who plays the music                                         |
-| ---------------- | ----------------------------------------------------------- |
-| In the same room | The host's device only. The others answer on their phones.  |
-| Each at home     | Every device.                                               |
+| Where            | Who plays the music                                        |
+| ---------------- | ---------------------------------------------------------- |
+| In the same room | The host's device only. The others answer on their phones. |
+| Each at home     | Every device.                                              |
 
 The Start screen then shows the room:
 
