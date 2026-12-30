@@ -9,14 +9,14 @@ interface FilterChipsProps {
 	options: { value: string; label: string; isEmpty: boolean }[];
 }
 
-/** One line to scroll on a phone, as many as needed on a wide screen. */
+/** Chips that flow with those of the other groups around them. */
 const FilterChips = ({ label, value, onChange, options }: FilterChipsProps) => (
 	<ToggleGroup.Root
 		type="single"
 		aria-label={label}
 		value={value ?? ""}
 		onValueChange={(next) => onChange(next || null)}
-		className="no-scrollbar flex gap-2 overflow-x-auto py-1.5 max-lg:bleed lg:flex-wrap lg:overflow-visible"
+		className="contents"
 	>
 		{options.map((option) => (
 			<ToggleGroup.Item

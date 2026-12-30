@@ -8,6 +8,7 @@ import Answers from "./answers";
 import DeezerCredit from "./deezer-credit";
 import GameIntro from "./game-intro";
 import GameProgress from "./game-progress";
+import NbRoundInput from "./nb-round-input";
 import NextButton from "./next-button";
 import Readout from "./readout";
 import VolumeControl from "./volume-control";
@@ -49,7 +50,8 @@ const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 			{isWaiting ? (
 				<GameIntro
 					playlist={{ source, id: playlistId }}
-					rules={quizz.nbRound === 1 ? "1 round" : `${quizz.nbRound} rounds`}
+					rules="A song plays. Find its title among four, as fast as you can."
+					settings={quizz.round === 1 ? <NbRoundInput /> : null}
 					controls="Answer with the mouse or keys 1 to 4."
 					isLoading={phase === "loading"}
 					isResuming={quizz.round > 1}

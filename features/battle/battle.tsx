@@ -13,7 +13,13 @@ import type { PlaylistRef } from "@/lib/music-source";
 import BattleProgress from "./battle-progress";
 import BattleReadout from "./battle-readout";
 import BattleResult from "./battle-result";
+import BattleSettingsInputs from "./battle-settings";
 import Duel from "./duel";
+
+const RULES: Record<BattleKind, string> = {
+	artists: "Two artists, one choice, until your favorite is left.",
+	songs: "Two songs, one choice, until your favorite is left.",
+};
 
 interface BattleProps {
 	kind: BattleKind;
@@ -26,7 +32,8 @@ const BattleGame = ({
 	onRestart,
 }: BattleProps & { onRestart: () => void }) => {
 	const battle = useBattle(playlist, kind);
-	const { phase, format, size, winners, sides, choose, listen } = battle;
+	const { phase, size, winners, sides, choose, listen } = battle;
+	const { format } = battle.settings;
 
 	// 1 and 2 choose, the arrows listen
 	useEffect(() => {
@@ -73,9 +80,16 @@ const BattleGame = ({
 					playlist={playlist}
 					battle={kind}
 					rules={
+						// Fewer than asked when the playlist is short
 						size
-							? `${size} ${kind}, ${size - 1} duels`
-							: `A battle between ${kind}`
+							? `${RULES[kind]} ${size} ${kind}, ${size - 1} duels.`
+							: RULES[kind]
+					}
+					settings={
+						<BattleSettingsInputs
+							settings={battle.settings}
+							onChange={battle.changeSettings}
+						/>
 					}
 					controls="Choose with keys 1 and 2, listen with the arrows."
 					isLoading={phase === "loading"}

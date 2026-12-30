@@ -16,7 +16,7 @@ describe("coverFor", () => {
 		expect(new Set(grounds).size).toBeGreaterThan(3);
 	});
 
-	// Two or four columns wide: a neighbour is 1, 2 or 4 covers away
+	// From two to five columns wide: a neighbour is as many covers away
 	test.each(["youtube", "deezer"] as const)(
 		"gives neighbours in the %s presets another ground",
 		(source) => {
@@ -24,7 +24,7 @@ describe("coverFor", () => {
 				({ id }) => coverFor({ source, id }).ground,
 			);
 			grounds.forEach((ground, i) => {
-				for (const step of [1, 2, 4])
+				for (const step of [1, 2, 3, 4, 5])
 					expect(grounds[i + step]).not.toBe(ground);
 			});
 		},

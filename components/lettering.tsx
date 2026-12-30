@@ -31,6 +31,8 @@ const REACH = 0.09;
 
 const transformOf = ({ x, y, stretch }: Letter) =>
 	`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${stretch.toFixed(4)} 1)`;
+// Rounded: a server and a browser do not agree on the last decimals of a sine
+const sizeOf = ({ size }: Letter) => `${size.toFixed(2)}px`;
 const settingsOf = ({ wdth }: Letter) =>
 	`"wght" 900, "wdth" ${wdth.toFixed(1)}`;
 
@@ -70,7 +72,7 @@ const Lettering = ({
 			letters.forEach((letter, i) => {
 				const element = svg.children[i] as SVGTextElement;
 				element.setAttribute("transform", transformOf(letter));
-				element.style.fontSize = `${letter.size}px`;
+				element.style.fontSize = sizeOf(letter);
 				element.style.fontVariationSettings = settingsOf(letter);
 			});
 		};
@@ -160,7 +162,7 @@ const Lettering = ({
 					style={
 						{
 							"--i": i,
-							fontSize: `${letter.size}px`,
+							fontSize: sizeOf(letter),
 							fontVariationSettings: settingsOf(letter),
 						} as React.CSSProperties
 					}

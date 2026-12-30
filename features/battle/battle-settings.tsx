@@ -1,41 +1,29 @@
 "use client";
 
-import { useAtom } from "jotai";
 import OptionToggle from "@/components/custom/option-toggle";
-import {
-	BATTLE_SIZES,
-	type BattleFormat,
-	type BattleKind,
-	type BattleSize,
-} from "@/lib/battle";
-import { type BattleSettings, battleSettingsAtom } from "@/state/game-mode";
+import { BATTLE_SIZES, type BattleFormat, type BattleSize } from "@/lib/battle";
+import type { BattleSettings } from "@/state/game-mode";
 
-const KINDS: [BattleKind, string][] = [
-	["artists", "Artists"],
-	["songs", "Songs"],
-];
 const FORMATS: [BattleFormat, string][] = [
 	["bracket", "Bracket"],
 	["winner-stays", "Winner stays"],
 ];
 const SIZES = BATTLE_SIZES.map((size) => [String(size), String(size)] as const);
 
-const BattleSettingsInputs = () => {
-	const [settings, setSettings] = useAtom(battleSettingsAtom);
+interface BattleSettingsInputsProps {
+	settings: BattleSettings;
+	onChange: (settings: BattleSettings) => void;
+}
+
+const BattleSettingsInputs = ({
+	settings,
+	onChange,
+}: BattleSettingsInputsProps) => {
 	const change = (changed: Partial<BattleSettings>) =>
-		setSettings({ ...settings, ...changed });
+		onChange({ ...settings, ...changed });
 
 	return (
 		<>
-			<div>
-				<p className="mb-2 font-semibold text-sm">Between</p>
-				<OptionToggle
-					label="Who competes"
-					options={KINDS}
-					value={settings.kind}
-					onChange={(kind) => change({ kind })}
-				/>
-			</div>
 			<div>
 				<p className="mb-2 font-semibold text-sm">How many</p>
 				<OptionToggle

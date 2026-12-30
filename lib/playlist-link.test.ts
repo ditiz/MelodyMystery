@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { isDeezerShareLink, parsePlaylistLink } from "./playlist-link";
+import {
+	isDeezerShareLink,
+	parsePlaylistLink,
+	readTyped,
+} from "./playlist-link";
+import { PLAYLIST_PRESETS } from "./playlist-presets";
 
 const YOUTUBE_ID = "PLG7EWwhWrY25Q7RiWjWB20aiyPszZMlk5";
 const DEEZER_ID = "1306931615";
@@ -72,4 +77,59 @@ test.each([
 ])("rejects %p", (input) => {
 	expect(parsePlaylistLink(input, "youtube")).toBeNull();
 	expect(parsePlaylistLink(input, "deezer")).toBeNull();
+});
+
+describe("readTyped", () => {
+	test.each([
+		"",
+		"  ",
+		"rock",
+		"greatest hits",
+		"2000",
+		"80s",
+		"deezer",
+		"youtube",
+		"AC/DC",
+		"will.i.am",
+		"metallica-greatest-hits",
+		"Supercalifragilisticexpialidocious",
+	])("takes %p for a search", (text) => {
+		expect(readTyped(text)).toEqual({ is: "search" });
+	});
+
+	test("recognizes the source of an id alone", () => {
+		for (const source of ["youtube", "deezer"] as const)
+			for (const { id } of PLAYLIST_PRESETS[source])
+				expect(readTyped(` ${id} `)).toEqual({
+					is: "playlist",
+					playlist: { source, id },
+				});
+	});
+
+	test.each([
+		[
+			`https://music.youtube.com/playlist?list=${YOUTUBE_ID}`,
+			{ source: "youtube", id: YOUTUBE_ID },
+		],
+		[
+			`deezer.com/fr/playlist/${DEEZER_ID}`,
+			{ source: "deezer", id: DEEZER_ID },
+		],
+	] as const)("opens %p", (text, playlist) => {
+		expect(readTyped(text)).toEqual({ is: "playlist", playlist });
+	});
+
+	test("keeps the links only the server can read", () => {
+		const link = "https://link.deezer.com/s/30abcDEF";
+		expect(readTyped(` ${link} `)).toEqual({ is: "share link", link });
+	});
+
+	test.each([
+		"https://www.deezer.com/fr/album/302127",
+		"https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		"youtu.be/dQw4w9WgXcQ",
+		"https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+	])("says that %p is not a playlist", (text) => {
+		expect(readTyped(text)).toEqual({ is: "other link" });
+	});
 });

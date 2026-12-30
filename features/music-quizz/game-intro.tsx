@@ -23,10 +23,12 @@ function usePlaylistName({ source, id }: PlaylistRef) {
 
 interface GameIntroProps {
 	playlist: PlaylistRef;
-	/** Starts a sentence: "10 rounds". */
+	/** What the game is, in a sentence or two. */
 	rules: string;
 	/** For those with a keyboard. */
 	controls: string;
+	/** What can still be changed before it starts. */
+	settings?: React.ReactNode;
 	battle?: BattleKind;
 	isLoading: boolean;
 	isResuming: boolean;
@@ -37,6 +39,7 @@ const GameIntro = ({
 	playlist,
 	rules,
 	controls,
+	settings,
 	battle,
 	isLoading,
 	isResuming,
@@ -45,7 +48,7 @@ const GameIntro = ({
 	const name = usePlaylistName(playlist);
 
 	return (
-		<section className="flex flex-1 flex-col justify-center gap-8 py-8 lg:flex-row lg:items-center lg:gap-16">
+		<section className="flex flex-1 flex-col justify-center gap-6 py-4 lg:flex-row lg:items-center lg:gap-16 lg:py-8">
 			<ViewTransition
 				name={`cover-${playlist.source}-${playlist.id}`}
 				share="cover"
@@ -54,16 +57,21 @@ const GameIntro = ({
 				<Cover
 					playlist={{ ...playlist, name }}
 					playing={!isLoading}
-					className="w-full max-w-[min(30rem,60dvh)] max-lg:max-w-72"
+					className="w-full max-w-[min(30rem,60dvh)] max-lg:max-w-48"
 				/>
 			</ViewTransition>
 			<div className="max-w-xl">
 				<h1 className="headline break-words text-4xl lg:text-7xl">{name}</h1>
 				<p className="mt-3 text-pretty text-lg text-muted-foreground lg:mt-5 lg:text-xl">
-					{rules}, music from {SOURCE_LABELS[playlist.source]}.
+					{rules} Music from {SOURCE_LABELS[playlist.source]}.
 					<span className="max-lg:hidden"> {controls}</span>
 				</p>
-				<div className="mt-7 flex flex-wrap gap-3 lg:mt-10">
+				{settings ? (
+					<div className="mt-5 flex flex-wrap gap-x-6 gap-y-4 lg:mt-9">
+						{settings}
+					</div>
+				) : null}
+				<div className="mt-6 flex flex-wrap gap-3 lg:mt-9">
 					<Button
 						size="lg"
 						variant={isLoading ? "secondary" : "highlight"}

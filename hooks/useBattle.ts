@@ -1,8 +1,9 @@
-import { useAtomValue } from "jotai";
+import { useAtom, useStore } from "jotai";
 import { useRef, useState } from "react";
 import {
 	type BattleKind,
 	battleSize,
+	type Contender,
 	drawContenders,
 	duelAt,
 	findContenders,
@@ -14,7 +15,7 @@ import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { shuffle } from "@/lib/quizz";
 import { createRoster, type Roster } from "@/lib/roster";
 import type { SongPlayer } from "@/lib/song-player";
-import { battleSettingsAtom } from "@/state/game-mode";
+import { type BattleSettings, battleSettingsAtom } from "@/state/game-mode";
 import { useSongPlayer } from "./useSongPlayer";
 
 /** Contenders to get ready before they are seen, after the next duel. */
@@ -58,8 +59,12 @@ const countWins = (winners: readonly number[], seat: number) =>
 	winners.filter((winner) => winner === seat).length;
 
 export function useBattle(playlist: PlaylistRef, kind: BattleKind) {
-	const { format, size: asked } = useAtomValue(battleSettingsAtom);
+	const store = useStore();
+	const [settings, setSettings] = useAtom(battleSettingsAtom);
+	const { format } = settings;
 
+	/** Everyone who could compete, drawn or not. */
+	const contendersRef = useRef<Contender[]>([]);
 	const rosterRef = useRef<Roster>(null);
 	const soundRef = useRef<Sound>(null);
 	/** Number of the last duel asked for: the ones before are out of date. */
@@ -139,28 +144,39 @@ export function useBattle(playlist: PlaylistRef, kind: BattleKind) {
 			);
 			if (playerRef.current !== player) return;
 
-			const contenders = findContenders(
+			contendersRef.current = findContenders(
 				kind,
 				shuffle(songs).flatMap(({ id, name }) => (name ? [{ id, name }] : [])),
 			);
-			const nbSeats = battleSize(format, asked, contenders.length);
-			if (!nbSeats) {
-				throw new Error(
-					`A battle needs at least ${MIN_CONTENDERS} ${kind}, this playlist has fewer`,
-				);
-			}
-
-			const roster = createRoster({
-				...drawContenders(kind, contenders, nbSeats),
-				canPlay: player.canPlay,
-				changesSong: kind === "artists",
-			});
-			rosterRef.current = roster;
-			readDuel(player, roster, nbSeats, []);
-			setSize(nbSeats);
-			setPhase("ready");
+			draw(player);
 		},
 	);
+
+	/** Picks who competes. Can be done again until the battle starts. */
+	const draw = (player: SongPlayer) => {
+		// They may have changed since the last render, while the playlist was loading
+		const { format, size: asked } = store.get(battleSettingsAtom);
+		const contenders = contendersRef.current;
+		const nbSeats = battleSize(format, asked, contenders.length);
+		if (!nbSeats) {
+			throw new Error(
+				`A battle needs at least ${MIN_CONTENDERS} ${kind}, this playlist has fewer`,
+			);
+		}
+
+		const roster = createRoster({
+			...drawContenders(kind, contenders, nbSeats),
+			canPlay: player.canPlay,
+			changesSong: kind === "artists",
+		});
+		rosterRef.current = roster;
+		// The first duel must be there at once
+		for (const seat of duelAt(format, nbSeats, [])?.seats ?? []) {
+			readSide(player, roster, seat, 0);
+		}
+		setSize(nbSeats);
+		setPhase("ready");
+	};
 
 	const changeSound = (next: Sound | null) => {
 		soundRef.current = next;
@@ -241,7 +257,12 @@ export function useBattle(playlist: PlaylistRef, kind: BattleKind) {
 	return {
 		containerRef,
 		phase,
-		format,
+		settings,
+		/** Only before it starts: the contenders are drawn again. */
+		changeSettings(changed: BattleSettings) {
+			setSettings(changed);
+			if (playerRef.current && phase === "ready") draw(playerRef.current);
+		},
 		/** Zero while loading. */
 		size,
 		winners,

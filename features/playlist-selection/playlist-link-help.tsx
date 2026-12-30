@@ -1,3 +1,5 @@
+import { CircleQuestionMark } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
 	Popover,
 	PopoverContent,
@@ -18,14 +20,26 @@ const PlaylistLinkHelp = ({ source }: { source: MusicSource }) => {
 
 	return (
 		<Popover>
-			<PopoverTrigger className="rounded-sm text-muted-foreground text-sm underline decoration-1 underline-offset-4 hover:text-foreground">
-				Where do I find it?
+			<PopoverTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon"
+					className="text-muted-foreground"
+					aria-label="How to play your own playlist"
+				>
+					<CircleQuestionMark />
+				</Button>
 			</PopoverTrigger>
-			<PopoverContent align="end" className="w-80 text-sm leading-relaxed">
+			<PopoverContent
+				align="end"
+				collisionPadding={16}
+				className="w-80 text-sm leading-relaxed"
+			>
+				<h2 className="headline mb-3 text-2xl">Play your own playlist</h2>
 				<p>
 					Open a {source === "youtube" ? "public or unlisted" : "public"}{" "}
-					playlist on {SOURCE_LABELS[source]} and copy its link. It looks like
-					this:
+					playlist on {SOURCE_LABELS[source]}, copy its link and paste it here.
+					It looks like this:
 				</p>
 				<p className="my-3 break-all rounded-lg bg-secondary px-3 py-2 font-mono text-xs leading-normal">
 					{before}
