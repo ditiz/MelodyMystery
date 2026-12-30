@@ -17,9 +17,8 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 	audio.loop = true;
 
 	let playlistUrl = "";
-	const songs = new Map<string, DeezerSong>();
+	const songs = new Map<string, DeezerSong & { givenAt: number }>();
 	const names = new Map<string, Promise<SongName>>();
-	let fetchedAt = 0;
 	let wanted = "";
 
 	const fetchSongs = async () => {
@@ -31,8 +30,8 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 
 		const list: DeezerSong[] = await response.json();
 		// The hits can change on the way: keep those the game has started with
-		for (const song of list) songs.set(song.id, song);
-		fetchedAt = Date.now();
+		const givenAt = Date.now();
+		for (const song of list) songs.set(song.id, { ...song, givenAt });
 	};
 
 	const readName = (songId: string) => {
@@ -64,7 +63,8 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 
 		async play(songId) {
 			wanted = songId;
-			if (Date.now() - fetchedAt > REFRESH_AFTER) {
+			const { givenAt = Date.now() } = songs.get(songId) ?? {};
+			if (Date.now() - givenAt > REFRESH_AFTER) {
 				// If it fails the old links may still have a few minutes left
 				await fetchSongs().catch(() => {});
 			}

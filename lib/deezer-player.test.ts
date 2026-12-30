@@ -4,10 +4,15 @@ import { createDeezerPlayer } from "./deezer-player";
 const realFetch = globalThis.fetch;
 const realAudio = globalThis.Audio;
 
+/** Links that were played, in order. */
+let played: string[];
+
 /** An audio element that plays anything at once. */
 class SilentAudio {
 	src = "";
-	play = async () => {};
+	play = async () => {
+		played.push(this.src);
+	};
 }
 
 const songOf = (id: string, preview: string) => ({
@@ -23,6 +28,7 @@ let answers: Response[];
 beforeEach(() => {
 	urls = [];
 	answers = [];
+	played = [];
 	globalThis.Audio = SilentAudio as unknown as typeof Audio;
 	globalThis.fetch = (async (url: string) => {
 		urls.push(url);
@@ -56,4 +62,23 @@ test("still knows the songs of the game when the list changes on the way", async
 	await player.play("2");
 	expect(await player.readName("1")).toMatchObject({ song: "Song 1" });
 	expect(urls).toHaveLength(2);
+});
+
+test("asks again for a song whose link was not renewed with the others", async () => {
+	setSystemTime(new Date("2026-12-30T10:00:00Z"));
+	answers = [
+		Response.json([songOf("1", "old 1"), songOf("2", "old 2")]),
+		// Deezer had no hits to give, this is the playlist
+		Response.json([songOf("2", "new 2")]),
+		Response.json([songOf("1", "new 1"), songOf("2", "newer 2")]),
+	];
+	const player = await createDeezerPlayer();
+	await player.loadPlaylist("42", 25);
+
+	setSystemTime(new Date("2026-12-30T10:11:00Z"));
+	await player.play("2");
+	await player.play("1");
+	await player.play("2");
+	expect(played).toEqual(["new 2", "new 1", "newer 2"]);
+	expect(urls).toHaveLength(3);
 });
