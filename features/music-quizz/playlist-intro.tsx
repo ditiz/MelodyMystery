@@ -3,6 +3,7 @@ import Cover from "@/components/cover";
 import type { PlaylistRef } from "@/lib/music-source";
 import { getHistory } from "@/lib/playlist-history";
 import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
+import { cn } from "@/lib/utils";
 
 /** Presets have a name, and so do the playlists already played here. */
 export function usePlaylistName({ source, id }: PlaylistRef) {
@@ -21,6 +22,8 @@ interface PlaylistIntroProps {
 	playlist: PlaylistRef & { name: string };
 	/** The cover moves once there is something to wait for. */
 	playing: boolean;
+	/** On a phone, leaves its room to what comes below. */
+	hasSmallCover?: boolean;
 	text: React.ReactNode;
 	/** For a screen that changes by itself: its text is read out loud. */
 	titleRef?: React.Ref<HTMLHeadingElement>;
@@ -31,6 +34,7 @@ interface PlaylistIntroProps {
 const PlaylistIntro = ({
 	playlist,
 	playing,
+	hasSmallCover = false,
 	text,
 	titleRef,
 	children,
@@ -44,7 +48,10 @@ const PlaylistIntro = ({
 			<Cover
 				playlist={playlist}
 				playing={playing}
-				className="w-full max-w-[min(30rem,60dvh)] max-lg:max-w-48"
+				className={cn(
+					"w-full max-w-[min(30rem,60dvh)]",
+					hasSmallCover ? "max-lg:max-w-20" : "max-lg:max-w-48",
+				)}
 			/>
 		</ViewTransition>
 		<div className="max-w-xl">

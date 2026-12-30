@@ -34,6 +34,7 @@ const SEAT_TIMEOUT = 10_000;
 interface RoomScreenProps {
 	playlist: PlaylistRef & { name: string };
 	playing?: boolean;
+	hasSmallCover?: boolean;
 	text: string;
 	children?: React.ReactNode;
 }
@@ -41,6 +42,7 @@ interface RoomScreenProps {
 const RoomScreen = ({
 	playlist,
 	playing = false,
+	hasSmallCover,
 	text,
 	children,
 }: RoomScreenProps) => {
@@ -61,6 +63,7 @@ const RoomScreen = ({
 			<PlaylistIntro
 				playlist={playlist}
 				playing={playing}
+				hasSmallCover={hasSmallCover}
 				text={text}
 				titleRef={titleRef}
 			>
@@ -291,9 +294,10 @@ const JoinedRoom = ({
 			<RoomScreen
 				playlist={shown}
 				playing
+				hasSmallCover={isHost}
 				text={
 					isHost
-						? RULES
+						? "Your friends scan this code, or open the link."
 						: `You are in. ${hostName} starts the game. ${
 								game.speakers === "host"
 									? "The music plays on their device."

@@ -72,12 +72,9 @@ const RoomInvite = ({ playlist, roomId, hostName }: RoomInviteProps) => {
 				/>
 			</svg>
 			<div className="flex min-w-0 flex-col items-start gap-3">
-				<p className="max-w-[24ch] text-pretty text-lg">
-					Friends scan this code, or open the link.
-				</p>
-				<p className="max-w-[32ch] text-pretty text-muted-foreground">
-					Then come back here: they only get in while this page is on your
-					screen.
+				<p className="max-w-[32ch] text-pretty">
+					Come back here once it is sent: they only get in while this page is on
+					your screen.
 				</p>
 				<CopyLinkButton playlist={playlist} roomId={roomId} />
 				{"share" in navigator ? (
