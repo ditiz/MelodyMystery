@@ -123,7 +123,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 
 			try {
 				const [choices] = await Promise.all([
-					buildChoices(answerId, playlistRef.current, player.getTitle),
+					buildChoices(answerId, playlistRef.current, player.getName),
 					player.play(answerId),
 				]);
 				if (playerRef.current !== player) return;
@@ -168,14 +168,15 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const answer = (id: string) => {
 		if (phase !== "guessing" || !question) return;
 
-		const correct = id === question.answerId;
-		const title =
-			question.choices.find((c) => c.id === question.answerId)?.title ?? "";
+		const right = question.choices.find((c) => c.id === question.answerId);
+		if (!right) return;
+
+		const correct = id === right.id;
 		const points = correct ? scoreFor(Date.now() - question.startedAt) : 0;
 
 		setChoiceId(id);
 		setPhase("answered");
-		setRounds((rounds) => [...rounds, { title, correct, points }]);
+		setRounds((rounds) => [...rounds, { name: right.name, correct, points }]);
 	};
 
 	const next = () => {

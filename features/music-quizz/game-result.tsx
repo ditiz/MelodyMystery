@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { playlistPath } from "@/lib/music-source";
 import { PIGMENTS } from "@/lib/pigments";
 import { MAX_POINTS } from "@/lib/quizz";
-import { splitTitle } from "@/lib/song-title";
 import { cn } from "@/lib/utils";
 import { playlistAtom, roundsAtom, scoreAtom } from "@/state/music-quizz";
 import CopyLinkButton from "./copy-link-button";
@@ -90,8 +89,7 @@ const GameResult = () => {
 			<section>
 				<h2 className="headline mb-5 text-3xl lg:text-4xl">What was playing</h2>
 				<ol className="gap-x-16 lg:columns-2">
-					{rounds.map(({ title, correct, points }, i) => {
-						const { artist, song } = splitTitle(title);
+					{rounds.map(({ name, correct, points }, i) => {
 						return (
 							<li
 								// biome-ignore lint/suspicious/noArrayIndexKey: a round is its position
@@ -102,8 +100,11 @@ const GameResult = () => {
 									{i + 1}
 								</span>
 								<span className="min-w-0 flex-1">
-									<span className="font-semibold">{song}</span>{" "}
-									<span className="text-muted-foreground">{artist}</span>
+									<span className="font-semibold">{name.song}</span>{" "}
+									<span className="text-muted-foreground">
+										{name.artist}
+										{name.original ? ` (${name.original})` : null}
+									</span>
 								</span>
 								<span
 									className={cn(

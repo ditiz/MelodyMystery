@@ -22,7 +22,7 @@ describe("fetchPlaylistSongs", () => {
 			}),
 		);
 		expect(await fetchPlaylistSongs("42")).toEqual([
-			{ id: "1", title: "Queen - Bohemian Rhapsody", preview: "u1" },
+			{ id: "1", artist: "Queen", title: "Bohemian Rhapsody", preview: "u1" },
 		]);
 	});
 

@@ -3,7 +3,7 @@ import Lettering from "@/components/lettering";
 import type { Question } from "@/hooks/useQuizz";
 import { PIGMENTS } from "@/lib/pigments";
 import { MAX_POINTS, scoreFor } from "@/lib/quizz";
-import { splitTitle } from "@/lib/song-title";
+import type { SongName } from "@/lib/song-title";
 
 const BOX = { width: 150, height: 100, gap: 3 };
 
@@ -28,10 +28,8 @@ function usePointsLeft(question: Question | null, isAnswered: boolean) {
 	return points;
 }
 
-const nameOf = (title: string) => {
-	const { artist, song } = splitTitle(title);
-	return artist ? `${song} by ${artist}` : song;
-};
+const sayName = ({ artist, song }: SongName) =>
+	artist ? `${song} by ${artist}` : song;
 
 interface ReadoutProps {
 	question: Question | null;
@@ -47,7 +45,8 @@ const Readout = ({ question, choiceId }: ReadoutProps) => {
 
 	const answerIndex =
 		question?.choices.findIndex((c) => c.id === question.answerId) ?? -1;
-	const answer = nameOf(question?.choices[answerIndex]?.title ?? "");
+	const name = question?.choices[answerIndex]?.name;
+	const answer = name ? sayName(name) : "";
 
 	const [title, text] = !question
 		? ["Finding a song", "Skipping those that cannot be played."]

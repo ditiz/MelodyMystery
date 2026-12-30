@@ -1,9 +1,11 @@
+import { clearName } from "./clear-name";
 import type { DeezerSong } from "./deezer-api";
 import {
 	PlaybackError,
 	type PlaybackFailure,
 	type SongPlayer,
 } from "./song-player";
+import { nameFrom, type SongName } from "./song-title";
 
 /** Preview links stop working after 15 minutes, a game can last longer. */
 const REFRESH_AFTER = 10 * 60_000;
@@ -16,6 +18,7 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 
 	let currentPlaylist = "";
 	let songs = new Map<string, DeezerSong>();
+	const names = new Map<string, Promise<SongName>>();
 	let fetchedAt = 0;
 
 	const fetchSongs = async () => {
@@ -37,7 +40,15 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 			return [...songs.keys()];
 		},
 
-		getTitle: async (songId) => songs.get(songId)?.title ?? null,
+		async getName(songId) {
+			const song = songs.get(songId);
+			if (!song) return null;
+
+			const name =
+				names.get(songId) ?? clearName(nameFrom(song.artist, song.title));
+			names.set(songId, name);
+			return name;
+		},
 
 		async play(songId) {
 			if (Date.now() - fetchedAt > REFRESH_AFTER) {

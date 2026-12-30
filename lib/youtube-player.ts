@@ -4,7 +4,7 @@ import {
 	type PlaybackFailure,
 	type SongPlayer,
 } from "./song-player";
-import { getVideoTitle } from "./youtube-titles";
+import { getVideoName } from "./youtube-names";
 
 const API_URL = "https://www.youtube.com/iframe_api";
 const PLAYLIST_TIMEOUT = 10_000;
@@ -151,7 +151,7 @@ export async function createYoutubePlayer(
 
 			return current.promise;
 		},
-		getTitle: getVideoTitle,
+		getName: getVideoName,
 		setVolume: (volume) => player.setVolume(volume),
 		destroy() {
 			failSong("refused");

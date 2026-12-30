@@ -1,12 +1,14 @@
+import { type SongName, squash } from "./song-title";
+
 export interface Choice {
 	id: string;
-	title: string;
+	name: SongName;
 }
 
 /** What is left of a round once it has been played. */
 export interface RoundResult {
-	/** Title of the song that was playing. */
-	title: string;
+	/** The song that was playing. */
+	name: SongName;
 	correct: boolean;
 	points: number;
 }
@@ -57,33 +59,51 @@ export const stepRounds = (nbRound: number, direction: 1 | -1) =>
 		? (Math.floor(nbRound / ROUNDS_STEP) + 1) * ROUNDS_STEP
 		: Math.max(1, (Math.ceil(nbRound / ROUNDS_STEP) - 1) * ROUNDS_STEP);
 
+/** What the player reads on a button. */
+const labelOf = ({ artist, song, note }: SongName) =>
+	[artist, song, note].map(squash).join("/");
+
+/** "(Official Video)" and the like only show when they tell two songs apart. */
+const tellApart = (choices: Choice[]) =>
+	choices.map(({ id, name }) => {
+		const hasTwin = choices.some(
+			(other) => other.id !== id && labelOf(other.name) === labelOf(name),
+		);
+		const note = `${name.note} ${name.noise}`.trim();
+		return { id, name: hasTwin ? { ...name, note } : name };
+	});
+
 /**
  * The answer plus three other songs of the playlist, in random order. Songs
- * whose title is unknown or already on screen are passed over. Returns null
+ * whose name is unknown or already on screen are passed over. Returns null
  * when the playlist cannot fill the four buttons.
  */
 export async function buildChoices(
 	answerId: string,
 	playlist: readonly string[],
-	getTitle: (id: string) => Promise<string | null>,
+	getName: (id: string) => Promise<SongName | null>,
 ): Promise<Choice[] | null> {
 	const others = shuffle(playlist.filter((id) => id !== answerId));
-	const answerTitle = await getTitle(answerId);
-	if (!answerTitle) return null;
+	const answer = await getName(answerId);
+	if (!answer) return null;
 
-	const choices: Choice[] = [{ id: answerId, title: answerTitle }];
+	const choices: Choice[] = [{ id: answerId, name: answer }];
+	const isOnScreen = (name: SongName) =>
+		choices.some(
+			(choice) =>
+				labelOf(choice.name) === labelOf(name) &&
+				squash(choice.name.noise) === squash(name.noise),
+		);
 
 	while (choices.length < NB_CHOICES && others.length > 0) {
 		const batch = others.splice(0, NB_CHOICES - choices.length);
-		const titles = await Promise.all(batch.map(getTitle));
+		const names = await Promise.all(batch.map(getName));
 
 		batch.forEach((id, i) => {
-			const title = titles[i];
-			if (title && !choices.some((c) => c.title === title)) {
-				choices.push({ id, title });
-			}
+			const name = names[i];
+			if (name && !isOnScreen(name)) choices.push({ id, name });
 		});
 	}
 
-	return choices.length === NB_CHOICES ? shuffle(choices) : null;
+	return choices.length === NB_CHOICES ? shuffle(tellApart(choices)) : null;
 }

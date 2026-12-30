@@ -2,7 +2,6 @@ import { Check, X } from "lucide-react";
 import type { Question } from "@/hooks/useQuizz";
 import { PIGMENTS } from "@/lib/pigments";
 import { type Choice, NB_CHOICES } from "@/lib/quizz";
-import { splitTitle } from "@/lib/song-title";
 import { cn } from "@/lib/utils";
 
 /** Each pillar has its own height and rhythm. */
@@ -13,8 +12,8 @@ const RHYTHMS = [
 	{ tempo: "1.15s", offset: "-0.4s", rest: 38 },
 ];
 
-/** Longer titles than this are set smaller. */
-const LONG_TITLE = 30;
+/** Longer names than this are set smaller. */
+const LONG_NAME = 30;
 
 type PillarState = "empty" | "open" | "right" | "picked" | "other";
 
@@ -41,7 +40,7 @@ interface PillarProps {
 
 const Pillar = ({ index, choice, state, onChoose }: PillarProps) => {
 	const { tempo, offset, rest } = RHYTHMS[index];
-	const { artist, song, note } = splitTitle(choice?.title ?? "");
+	const name = choice?.name;
 	const isLost = state === "picked" || state === "other";
 
 	return (
@@ -94,23 +93,23 @@ const Pillar = ({ index, choice, state, onChoose }: PillarProps) => {
 						</span>
 					) : null}
 				</span>
-				{choice ? (
+				{name ? (
 					<span className="min-w-0 hyphens-auto break-words lg:w-full">
 						<span className="line-clamp-1 text-sm leading-snug md:text-lg lg:mb-1.5 lg:line-clamp-2">
-							{artist}
+							{name.artist}
 						</span>
 						<span
 							className={cn(
 								"headline line-clamp-2 text-xl leading-[1.15] lg:line-clamp-5",
-								song.length > LONG_TITLE
+								name.song.length > LONG_NAME
 									? "text-lg md:text-2xl"
 									: "md:text-4xl short:text-3xl",
 							)}
 						>
-							{song}
+							{name.song}
 						</span>
 						<span className="line-clamp-1 text-xs opacity-75 lg:mt-1 lg:line-clamp-2 lg:text-sm">
-							{note}
+							{[name.original, name.note].filter(Boolean).join(" ")}
 						</span>
 					</span>
 				) : null}

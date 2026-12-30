@@ -7,6 +7,7 @@ import {
 
 export interface DeezerSong {
 	id: string;
+	artist: string;
 	title: string;
 	/** 30 seconds mp3. The link stops working 15 minutes after it was given. */
 	preview: string;
@@ -46,7 +47,8 @@ export async function fetchPlaylistSongs(
 		.filter((track) => track.preview)
 		.map((track) => ({
 			id: String(track.id),
-			title: `${track.artist.name} - ${track.title_short}`,
+			artist: track.artist.name,
+			title: track.title_short,
 			preview: track.preview,
 		}));
 }
