@@ -1,9 +1,11 @@
 "use client";
 
+import { useAtomValue } from "jotai";
 import Link from "next/link";
 import { useState, ViewTransition } from "react";
-import { type PlaylistRef, playlistPath } from "@/lib/music-source";
+import { gamePath, type PlaylistRef } from "@/lib/music-source";
 import { addToHistory } from "@/lib/playlist-history";
+import { battleKindAtom } from "@/state/game-mode";
 import Cover from "./cover";
 
 interface PlaylistCardProps {
@@ -14,11 +16,12 @@ interface PlaylistCardProps {
 /** A cover to click. Its letters dance under the mouse. */
 const PlaylistCard = ({ playlist, description }: PlaylistCardProps) => {
 	const { source, id, name } = playlist;
+	const battle = useAtomValue(battleKindAtom);
 	const [isActive, setIsActive] = useState(false);
 
 	return (
 		<Link
-			href={playlistPath(playlist)}
+			href={gamePath(playlist, battle)}
 			// The whole page, so that the cover can travel to it right away
 			prefetch
 			onClick={() => addToHistory({ source, id, name })}

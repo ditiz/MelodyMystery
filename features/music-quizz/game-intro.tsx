@@ -2,6 +2,7 @@ import { useEffect, useState, ViewTransition } from "react";
 import Cover from "@/components/cover";
 import { Button } from "@/components/ui/button";
 import Loader from "@/components/ui/Loader";
+import type { BattleKind } from "@/lib/battle";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { getHistory } from "@/lib/playlist-history";
 import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
@@ -22,7 +23,11 @@ function usePlaylistName({ source, id }: PlaylistRef) {
 
 interface GameIntroProps {
 	playlist: PlaylistRef;
-	nbRound: number;
+	/** Starts a sentence: "10 rounds". */
+	rules: string;
+	/** For those with a keyboard. */
+	controls: string;
+	battle?: BattleKind;
 	isLoading: boolean;
 	isResuming: boolean;
 	onStart: () => void;
@@ -30,13 +35,14 @@ interface GameIntroProps {
 
 const GameIntro = ({
 	playlist,
-	nbRound,
+	rules,
+	controls,
+	battle,
 	isLoading,
 	isResuming,
 	onStart,
 }: GameIntroProps) => {
 	const name = usePlaylistName(playlist);
-	const rounds = nbRound === 1 ? "1 round" : `${nbRound} rounds`;
 
 	return (
 		<section className="flex flex-1 flex-col justify-center gap-8 py-8 lg:flex-row lg:items-center lg:gap-16">
@@ -54,11 +60,8 @@ const GameIntro = ({
 			<div className="max-w-xl">
 				<h1 className="headline break-words text-4xl lg:text-7xl">{name}</h1>
 				<p className="mt-3 text-pretty text-lg text-muted-foreground lg:mt-5 lg:text-xl">
-					{rounds}, music from {SOURCE_LABELS[playlist.source]}.
-					<span className="max-lg:hidden">
-						{" "}
-						Answer with the mouse or keys 1 to 4.
-					</span>
+					{rules}, music from {SOURCE_LABELS[playlist.source]}.
+					<span className="max-lg:hidden"> {controls}</span>
 				</p>
 				<div className="mt-7 flex flex-wrap gap-3 lg:mt-10">
 					<Button
@@ -78,7 +81,7 @@ const GameIntro = ({
 							"Start"
 						)}
 					</Button>
-					<CopyLinkButton playlist={playlist} />
+					<CopyLinkButton playlist={playlist} battle={battle} />
 				</div>
 			</div>
 		</section>

@@ -18,7 +18,8 @@ const anybody = Anybody({
 
 export const metadata: Metadata = {
 	title: "Melody Mystery",
-	description: "Guess the song from your YouTube or Deezer playlists",
+	description:
+		"Guess the song or find your favorite artist, from your YouTube or Deezer playlists",
 };
 
 export const viewport: Viewport = {

@@ -1,18 +1,21 @@
 "use client";
 
+import { useAtomValue } from "jotai";
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Cover from "@/components/cover";
 import { Button } from "@/components/ui/button";
-import { playlistPath, SOURCE_LABELS } from "@/lib/music-source";
+import { gamePath, SOURCE_LABELS } from "@/lib/music-source";
 import {
 	deleteFromHistory,
 	getHistory,
 	type HistoryEntry,
 } from "@/lib/playlist-history";
+import { battleKindAtom } from "@/state/game-mode";
 
 const PlaylistHistory = () => {
+	const battle = useAtomValue(battleKindAtom);
 	const [playlists, setPlaylists] = useState<HistoryEntry[]>([]);
 
 	// localStorage does not exist while rendering on the server
@@ -26,11 +29,11 @@ const PlaylistHistory = () => {
 			<ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
 				{playlists.toReversed().map((playlist) => (
 					<li
-						key={playlistPath(playlist)}
+						key={gamePath(playlist)}
 						className="flex items-center gap-2 bg-card pr-2 transition-colors focus-within:bg-secondary hover:bg-secondary"
 					>
 						<Link
-							href={playlistPath(playlist)}
+							href={gamePath(playlist, battle)}
 							className="flex min-w-0 flex-1 items-center gap-4"
 						>
 							<Cover playlist={playlist} className="w-20 shrink-0" />

@@ -1,10 +1,12 @@
+import { createPending } from "./pending";
 import { hasEnoughLeft, pickStart } from "./quizz";
 import {
 	PlaybackError,
 	type PlaybackFailure,
 	type SongPlayer,
 } from "./song-player";
-import { getVideoName } from "./youtube-names";
+import { createYoutubeChecker } from "./youtube-checker";
+import { getVideoName, readVideoName } from "./youtube-names";
 
 const API_URL = "https://www.youtube.com/iframe_api";
 const PLAYLIST_TIMEOUT = 10_000;
@@ -41,15 +43,6 @@ function loadApi() {
 	});
 
 	return api;
-}
-
-/** One pending call to the player, settled by whichever event comes first. */
-function createPending<T>(ms: number, timeoutError: () => Error) {
-	const { promise, resolve, reject } = Promise.withResolvers<T>();
-	const timer = setTimeout(() => reject(timeoutError()), ms);
-	const clear = () => clearTimeout(timer);
-	promise.then(clear, clear);
-	return { promise, resolve, reject };
 }
 
 /**
@@ -120,6 +113,27 @@ export async function createYoutubePlayer(
 		});
 	});
 
+	const checker = createYoutubeChecker(({ onPlaying, onError }) => {
+		const target = document.createElement("div");
+		container.append(target);
+
+		return new Promise<YT.Player>((resolve) => {
+			new Player(target, {
+				width: 356,
+				height: 200,
+				playerVars: { playsinline: 1, disablekb: 1 },
+				events: {
+					onReady: (e) => resolve(e.target),
+					onAutoplayBlocked: onError,
+					onError,
+					onStateChange: ({ data: state, target: p }) => {
+						if (state === PlayerState.PLAYING) onPlaying(p.getVideoUrl());
+					},
+				},
+			});
+		});
+	});
+
 	return {
 		loadPlaylist(playlistId) {
 			playlist = createPending<string[]>(
@@ -151,10 +165,13 @@ export async function createYoutubePlayer(
 
 			return current.promise;
 		},
+		readName: readVideoName,
 		getName: getVideoName,
+		canPlay: checker.canPlay,
 		setVolume: (volume) => player.setVolume(volume),
 		destroy() {
 			failSong("refused");
+			checker.destroy();
 			player.destroy();
 		},
 	};

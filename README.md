@@ -1,9 +1,12 @@
 # Melody Mystery
 
-Guess the song from a YouTube or Deezer playlist. Choose the music source, then
-pick a preset or paste the link of a public playlist (unlisted works too on
-YouTube): each round plays an extract, you choose between four titles, and the
-faster you answer the more points you get.
+Two music games, played on a YouTube or Deezer playlist. Pick a preset or paste
+any public playlist link.
+
+- **Blind test**: each round plays an extract. Find its title among four, the
+  faster the better.
+- **Battle**: two artists or two songs, one choice, until your favorite is left.
+  Play it as a bracket, or with the winner staying on.
 
 Live at [melody-mystery.vercel.app](https://melody-mystery.vercel.app).
 
@@ -43,8 +46,10 @@ two, chosen by the setting on the home page:
 
 The rest does not know which source is playing:
 
-- `lib/quizz.ts` holds the rules: choices, where a song starts, score.
-- `hooks/useQuizz.ts` runs a game and skips the songs that do not play.
+- `lib/quizz.ts` holds the rules of the blind test: choices, where a song starts,
+  score. `hooks/useQuizz.ts` runs it and skips the songs that do not play.
+- `lib/battle.ts` holds the rules of the battle: who competes, who meets whom.
+  `hooks/useBattle.ts` runs it, and `lib/roster.ts` replaces those that do not play.
 
 YouTube sends no more than the first minute of a video to automated browsers.
 Songs that start later stall there, then restart near the beginning.

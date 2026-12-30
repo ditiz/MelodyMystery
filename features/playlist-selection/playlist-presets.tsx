@@ -4,14 +4,15 @@ import { useAtomValue } from "jotai";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import PlaylistCard from "@/components/playlist-card";
-import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
+import { presetsFor } from "@/lib/playlist-presets";
+import { battleKindAtom } from "@/state/game-mode";
 import { musicSourceAtom } from "@/state/music-source";
 
 const NB_SHOWN = 8;
 
 const PlaylistPresets = () => {
 	const source = useAtomValue(musicSourceAtom);
-	const presets = PLAYLIST_PRESETS[source];
+	const presets = presetsFor(source, useAtomValue(battleKindAtom));
 
 	return (
 		<section>

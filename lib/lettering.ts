@@ -60,12 +60,12 @@ const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value));
 
+const wordsOf = (name: string) =>
+	name.toUpperCase().replaceAll("’", "'").split(/\s+/).filter(Boolean);
+
 /** Capitals the font can draw, on three lines at most. */
 export function splitName(name: string): string[] {
-	const words = name
-		.toUpperCase()
-		.replaceAll("’", "'")
-		.split(/\s+/)
+	const words = wordsOf(name)
 		.map((word) => [...word].filter((char) => char in GLYPHS).join(""))
 		.filter(Boolean);
 	if (!words.length) return ["?"];
@@ -79,6 +79,10 @@ export function splitName(name: string): string[] {
 
 	return words.map((word) => word.slice(0, MAX_LINE_LENGTH));
 }
+
+/** False when a name would lose letters or the spaces between its words. */
+export const isFullyDrawn = (name: string) =>
+	splitName(name).join(" ") === wordsOf(name).join(" ");
 
 const inkWidth = ([left, right, wideLeft, wideRight]: Glyph, wide: number) =>
 	mix(right - left, wideRight - wideLeft, wide);

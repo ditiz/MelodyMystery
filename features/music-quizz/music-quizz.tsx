@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { DEFAULT_VOLUME, useQuizz } from "@/hooks/useQuizz";
+import { useQuizz } from "@/hooks/useQuizz";
+import { DEFAULT_VOLUME } from "@/hooks/useSongPlayer";
 import type { MusicSource } from "@/lib/music-source";
 import Answers from "./answers";
 import DeezerCredit from "./deezer-credit";
@@ -48,7 +49,8 @@ const MusicQuizz = ({ source, playlistId }: MusicQuizzProps) => {
 			{isWaiting ? (
 				<GameIntro
 					playlist={{ source, id: playlistId }}
-					nbRound={quizz.nbRound}
+					rules={quizz.nbRound === 1 ? "1 round" : `${quizz.nbRound} rounds`}
+					controls="Answer with the mouse or keys 1 to 4."
 					isLoading={phase === "loading"}
 					isResuming={quizz.round > 1}
 					onStart={quizz.start}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type MusicSource, SOURCE_LABELS } from "@/lib/music-source";
-import { PLAYLIST_PRESETS } from "@/lib/playlist-presets";
+import { PLAYLIST_PRESETS, presetsFor } from "@/lib/playlist-presets";
 import {
 	decadeLabel,
 	decadesIn,
@@ -13,6 +13,7 @@ import {
 	type Style,
 } from "@/lib/playlist-styles";
 import { createPresetSearch } from "@/lib/preset-search";
+import { battleKindAtom } from "@/state/game-mode";
 import { musicSourceAtom } from "@/state/music-source";
 import {
 	NO_FILTERS,
@@ -55,10 +56,11 @@ const PresetBrowser = () => {
 	const change = (changed: Partial<PresetFilters>) =>
 		setFilters({ ...filters, ...changed });
 
+	const battle = useAtomValue(battleKindAtom);
 	const artists = usePlaylistArtists();
 	const search = useMemo(
-		() => createPresetSearch(PLAYLIST_PRESETS[source], artists),
-		[source, artists],
+		() => createPresetSearch(presetsFor(source, battle), artists),
+		[source, battle, artists],
 	);
 
 	// The wall is long to draw, typing comes first
@@ -105,6 +107,7 @@ const PresetBrowser = () => {
 				<div className="flex h-11 items-center gap-2">
 					<p aria-live="polite" className="text-muted-foreground">
 						{found.length} {found.length === 1 ? "playlist" : "playlists"}
+						{battle ? ` for a battle between ${battle}` : null}
 					</p>
 					{isFiltering ? (
 						<Button variant="ghost" onClick={() => setFilters(NO_FILTERS)}>
@@ -143,13 +146,14 @@ const NothingFound = ({
 	onChangeSource,
 }: NothingFoundProps) => {
 	const other = source === "deezer" ? "youtube" : "deezer";
+	const battle = useAtomValue(battleKindAtom);
 	const nbOnOther = useMemo(
 		() =>
 			createPresetSearch(
-				PLAYLIST_PRESETS[other],
+				presetsFor(other, battle),
 				artists,
 			)(query).filter(({ preset }) => isIn(preset, style, decade)).length,
-		[other, artists, query, style, decade],
+		[other, battle, artists, query, style, decade],
 	);
 
 	return (

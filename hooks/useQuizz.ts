@@ -1,24 +1,11 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createDeezerPlayer } from "@/lib/deezer-player";
+import { useEffect, useRef, useState } from "react";
 import { type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { buildChoices, type Choice, scoreFor, shuffle } from "@/lib/quizz";
-import { PlaybackError, type SongPlayer } from "@/lib/song-player";
-import { createYoutubePlayer } from "@/lib/youtube-player";
-import {
-	errorsAtom,
-	nbRoundAtom,
-	playlistAtom,
-	roundsAtom,
-} from "@/state/music-quizz";
-
-export const DEFAULT_VOLUME = 50;
-
-const CREATE_PLAYER = {
-	youtube: createYoutubePlayer,
-	deezer: createDeezerPlayer,
-};
+import { PlaybackError } from "@/lib/song-player";
+import { nbRoundAtom, playlistAtom, roundsAtom } from "@/state/music-quizz";
+import { useSongPlayer } from "./useSongPlayer";
 
 /** Give up after this many bad songs in a row, rather than load forever. */
 const MAX_TIMEOUTS = 2;
@@ -42,10 +29,7 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const nbRound = useAtomValue(nbRoundAtom);
 	const setPlaylist = useSetAtom(playlistAtom);
 	const setRounds = useSetAtom(roundsAtom);
-	const setErrors = useSetAtom(errorsAtom);
 
-	const containerRef = useRef<HTMLDivElement>(null);
-	const playerRef = useRef<SongPlayer>(null);
 	const playlistRef = useRef<string[]>([]);
 	const queueRef = useRef<string[]>([]);
 
@@ -54,52 +38,19 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 	const [question, setQuestion] = useState<Question | null>(null);
 	const [choiceId, setChoiceId] = useState<string | null>(null);
 
-	const quit = useCallback(
-		(message: string) => {
-			setErrors([{ type: "destructive", message }]);
-			router.push("/");
+	const { containerRef, playerRef, quit, setVolume } = useSongPlayer(
+		{ source, id: playlistId },
+		(_player, songIds) => {
+			playlistRef.current = songIds;
+			queueRef.current = shuffle(songIds);
+			setPhase("ready");
 		},
-		[router, setErrors],
 	);
 
 	useEffect(() => {
-		const container = containerRef.current;
-		if (!container) return;
-
-		let left = false;
-		let player: SongPlayer | undefined;
-
-		const setup = async () => {
-			player = await CREATE_PLAYER[source](container);
-			if (left) {
-				player.destroy();
-				return;
-			}
-
-			player.setVolume(DEFAULT_VOLUME);
-			const ids = [...new Set(await player.loadPlaylist(playlistId))];
-			if (left) return;
-
-			playerRef.current = player;
-			playlistRef.current = ids;
-			queueRef.current = shuffle(ids);
-			setPhase("ready");
-		};
-
 		setPlaylist({ source, id: playlistId });
 		setRounds([]);
-		setErrors([]);
-		setup().catch((error: Error) => {
-			if (!left) quit(error.message);
-		});
-
-		return () => {
-			left = true;
-			playerRef.current = null;
-			player?.destroy();
-			container.replaceChildren();
-		};
-	}, [source, playlistId, quit, setErrors, setPlaylist, setRounds]);
+	}, [source, playlistId, setPlaylist, setRounds]);
 
 	/** Go through the shuffled playlist until a song plays. */
 	const playNextSong = async () => {
@@ -198,6 +149,6 @@ export function useQuizz({ source, id: playlistId }: PlaylistRef) {
 		start: playNextSong,
 		answer,
 		next,
-		setVolume: (volume: number) => playerRef.current?.setVolume(volume),
+		setVolume,
 	};
 }

@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { layoutLettering, splitName, type Wave } from "./lettering";
+import {
+	isFullyDrawn,
+	layoutLettering,
+	splitName,
+	type Wave,
+} from "./lettering";
 
 const flat: Wave = () => 0.5;
 const slope: Wave = (x) => x;
@@ -88,5 +93,23 @@ describe("layoutLettering", () => {
 		expect(o.y).toBe(100);
 		expect(q.y).toBeLessThan(100);
 		expect(q.size).toBeLessThan(o.size);
+	});
+});
+
+describe("isFullyDrawn", () => {
+	test("accepts names that lose nothing", () => {
+		for (const name of ["Queen", "Daft Punk", "Guns N' Roses"])
+			expect(isFullyDrawn(name)).toBe(true);
+	});
+
+	test("refuses names that would be cut, glued or left out", () => {
+		for (const name of [
+			"Creedence Clearwater Revival Band",
+			"Earth, Wind & Fire Orchestra",
+			"Bring Me The Horizon",
+			"Rammsteinenbergers",
+			"きのこ帝国",
+		])
+			expect(isFullyDrawn(name)).toBe(false);
 	});
 });

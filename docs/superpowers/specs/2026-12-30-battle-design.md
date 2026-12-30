@@ -10,11 +10,11 @@ The blind test asks what you know. A battle asks what you like: two contenders, 
 
 **Home page.** "Blind test" (default) or "Battle", above the settings. Presets, history and pasted links open the selected mode. The settings of a battle:
 
-| Setting    | Values                 | Default |
-| ---------- | ---------------------- | ------- |
-| Between    | Artists, Songs         | Artists |
-| Format     | Bracket, Winner stays  | Bracket |
-| Contenders | 8, 16, 32              | 16      |
+| Setting    | Values                | Default |
+| ---------- | --------------------- | ------- |
+| Between    | Artists, Songs        | Artists |
+| Format     | Bracket, Winner stays | Bracket |
+| Contenders | 8, 16, 32             | 16      |
 
 **A duel.** Two pillars with both names. In an artist battle the song playing is written under the artist, in a song battle the artist is under the song. One extract starts by itself. Each pillar has two separate buttons, Listen and Choose. The pillar being heard is the one that moves.
 

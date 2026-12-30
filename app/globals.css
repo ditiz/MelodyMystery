@@ -212,7 +212,7 @@
 }
 
 @media (hover: hover) {
-	.pillar:hover:not(:disabled) .pillar-cap::before {
+	button.pillar:hover:not(:disabled) .pillar-cap::before {
 		translate: 0 0;
 	}
 }

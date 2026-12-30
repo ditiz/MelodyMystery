@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import artists from "@/data/playlist-artists.json";
 import { splitName } from "./lettering";
 import { parsePlaylistLink } from "./playlist-link";
-import { PLAYLIST_PRESETS } from "./playlist-presets";
+import { PLAYLIST_PRESETS, presetsFor } from "./playlist-presets";
 import { STYLES } from "./playlist-styles";
 
 describe.each(["youtube", "deezer"] as const)("%s presets", (source) => {
@@ -40,5 +40,16 @@ describe.each(["youtube", "deezer"] as const)("%s presets", (source) => {
 			expect(splitName(name).join("")).toBe(
 				name.toUpperCase().replaceAll(" ", ""),
 			);
+	});
+
+	test("are all there, except one-artist ones in an artist battle", () => {
+		expect(presetsFor(source)).toEqual(presets);
+		expect(presetsFor(source, "songs")).toEqual(presets);
+
+		const left = presetsFor(source, "artists");
+		const hidden = presets.filter((preset) => !left.includes(preset));
+		expect(hidden.length).toBeGreaterThan(0);
+		for (const { styles } of hidden) expect(styles).toContain("artists");
+		for (const { styles } of left) expect(styles).not.toContain("artists");
 	});
 });

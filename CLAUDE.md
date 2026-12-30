@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Melody Mystery is a free blind test game: it plays an extract from a YouTube or Deezer playlist and the player picks the right title out of four.
+Melody Mystery is a free music game with two modes, played on a YouTube or Deezer playlist. In a blind test, a song plays and the player picks its title out of four. In a battle, the player chooses between two artists or two songs, until their favorite is left. `CONTEXT.md` defines the words to use.
 
 ## Workflow
 
@@ -31,18 +31,22 @@ Lefthook runs Biome and the tests before each commit. Next itself runs on Node 2
 
 There is no database and no environment variable. Everything runs in the browser except `app/api/deezer`.
 
-**A game** lives in `hooks/useQuizz.ts`: a small state machine (`loading`, `ready`, `searching`, `guessing`, `answered`) that shuffles the playlist, tries songs until one plays, and builds the choices. The rules (choices, score, where a song starts) are pure functions in `lib/quizz.ts`. Its state is local to the page, so leaving the page ends the game. Jotai atoms (`state/`) only hold what must survive a page change: the playlist and rounds of the last game (for the result page), number of rounds, errors shown on the home page, and the selected source.
+**A blind test** lives in `hooks/useQuizz.ts`: a small state machine (`loading`, `ready`, `searching`, `guessing`, `answered`) that shuffles the playlist, tries songs until one plays, and builds the choices. The rules (choices, score, where a song starts) are pure functions in `lib/quizz.ts`. Its state is local to the page, so leaving the page ends the game. Jotai atoms (`state/`) only hold what must survive a page change: the playlist and rounds of the last game (for the result page), number of rounds, errors shown on the home page, the selected source, mode and battle settings.
 
-**Music sources** implement `SongPlayer` (`lib/song-player.ts`), and the game does not know which one it is using. `play()` must reject with a `PlaybackError`, whose reason decides what happens next: `refused` tries the next song, `autoplay` goes back to the Start button, `timeout` gives up after two in a row. To add a source: write its player, then follow the type errors from `MusicSource` in `lib/music-source.ts`, and extend `lib/playlist-link.ts` and `lib/playlist-history.ts`.
+**A battle** lives in `hooks/useBattle.ts`. Its rules (`lib/battle.ts`) are pure functions on seat numbers, and its whole state is the list of winners: Undo removes the last one. Who sits where is up to `lib/roster.ts`, which gives the seat to someone else when none of their songs plays. This takes seconds on YouTube, so the hook prepares the next duels in advance. The result is on the same page, so that the final can be undone too.
 
-- `lib/youtube-player.ts` wraps the iframe player. The YouTube playlist is only used to list video ids. Never let it drive playback (`nextVideo`, `setShuffle`): it moves to another song by itself and changes the question. The player stays hidden because the title and the video give the answer away.
+Both get their player from `hooks/useSongPlayer.ts`.
+
+**Music sources** implement `SongPlayer` (`lib/song-player.ts`), and the game does not know which one it is using. `play()` must reject with a `PlaybackError`, whose reason decides what happens next: `refused` tries the next song, `autoplay` goes back to the Start button, `timeout` gives up after two in a row (in a battle, the Listen button is there to try again). `canPlay()` tries a song without a sound, and must not disturb the one that plays. `readName()` is free to call for a whole playlist, `getName()` is not: it may ask Apple. To add a source: write its player, then follow the type errors from `MusicSource` in `lib/music-source.ts`, and extend `lib/playlist-link.ts` and `lib/playlist-history.ts`.
+
+- `lib/youtube-player.ts` wraps the iframe player. The YouTube playlist is only used to list video ids. Never let it drive playback (`nextVideo`, `setShuffle`): it moves to another song by itself and changes the question. The player stays hidden because the title and the video give the answer away. A second one, muted, is only opened by battles to find out which videos play (`lib/youtube-checker.ts`).
 - `lib/deezer-player.ts` plays 30 seconds previews. Deezer refuses calls from browsers, so they go through `app/api/deezer`. Preview links expire after 15 minutes and are renewed during long games.
 
 **Song names** (`SongName` in `lib/song-title.ts`) have an artist, a song, a note, and the original name when it was in another alphabet. `readTitle` gets them from a YouTube title and its channel. `lib/clear-name.ts` completes the names that have no artist or are not in Latin letters: it asks Apple (`lib/apple-names.ts`), then converts Russian, Greek and Korean letter by letter (`lib/latin.ts`). A wrong name is worse than a messy one: Apple's answer is only used when it can be checked against the title. Apple allows about 20 calls a minute per player, so never ask it for a name that is already clear.
 
-**Presets** are in `data/playlists.json` (YouTube) and `data/deezer-playlists.json`, the first 8 being on the home page. Each has `styles` to filter by, from `lib/playlist-styles.ts`. Decades are not written down: they are read in the name and the description. The search (`lib/preset-search.ts`) forgives typos and also looks at who plays in each playlist, from `data/playlist-artists.json`. After adding presets, run `python3 scripts/playlist-artists.py`, then `bun run check`, to update that file: a test fails until then.
+**Presets** are in `data/playlists.json` (YouTube) and `data/deezer-playlists.json`, the first 8 being on the home page. Each has `styles` to filter by, from `lib/playlist-styles.ts`. Those with the style `artists` are made for one artist, and hidden from artist battles. Decades are not written down: they are read in the name and the description. The search (`lib/preset-search.ts`) forgives typos and also looks at who plays in each playlist, from `data/playlist-artists.json`. After adding presets, run `python3 scripts/playlist-artists.py`, then `bun run check`, to update that file: a test fails until then.
 
-**Compatibility to keep:** YouTube games are at `/quizz/<id>` and Deezer ones at `/quizz/deezer/<id>`, because YouTube links were shared before Deezer existed. The history in `localStorage` is a `name:id;name:deezer/id` string that players already have in their browsers.
+**Compatibility to keep:** YouTube games are at `/quizz/<id>` and Deezer ones at `/quizz/deezer/<id>`, because YouTube links were shared before Deezer existed. Battles are at `/battle/<artists|songs>/<youtube|deezer>/<id>`. The history in `localStorage` is a `name:id;name:deezer/id` string that players already have in their browsers.
 
 **Styles:** Tailwind 4, with no config file: the theme is in `app/globals.css`. `components/ui` holds shadcn components built on the `radix-ui` package.
 
@@ -51,7 +55,7 @@ There is no database and no environment variable. Everything runs in the browser
 - _Logo_ (`public/logo.svg`) is an "m" whose last leg is a question mark. `app/icon.svg` is the same one redrawn on 16 pixels for browser tabs, with wider gaps. `app/favicon.ico` (16 and 32 from the icon, 48 from the logo) and `app/apple-icon.png` are made from them: update all four together.
 - _Lettering_ (`lib/lettering.ts`, `components/lettering.tsx`) sets words whose letters are bars of different heights: the title, the covers, the points, the score. It uses the width axis of the Anybody font so that strokes are not distorted, and `lib/lettering-metrics.json` so that the layout needs no measuring and works on the server. Run `uv run scripts/lettering-metrics.py` if the font ever changes. It is decorative: write the same text for screen readers next to it.
 - _Covers_ (`lib/cover.ts`) are drawn from the playlist id, so a playlist looks the same everywhere. Presets take turns instead: a test checks that neighbours differ in 2 and 4 columns.
-- _Pillars_ (`features/music-quizz/answers.tsx`, `.pillar` in `globals.css`) are the four answers. They stand on a wide screen and lie down on a narrow one. The text never moves, only the cap does.
+- _Pillars_ (`features/music-quizz/answers.tsx`, `.pillar` in `globals.css`) are the four answers. They stand on a wide screen and lie down on a narrow one. The text never moves, only the cap does. A duel (`features/battle/duel.tsx`) has two of them, and the one that beats is the one being heard.
 - _Pigments_ (`lib/pigments.ts`) are the four answer colors, always in that order, the same in both themes. Right and wrong are never told by color alone.
 
 ## Things to know

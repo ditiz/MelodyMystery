@@ -1,6 +1,7 @@
 import { Check, Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { BattleKind } from "@/lib/battle";
 import { gameLink, type PlaylistRef } from "@/lib/music-source";
 
 const LABELS = {
@@ -10,7 +11,12 @@ const LABELS = {
 };
 const RESET_AFTER = 2500;
 
-const CopyLinkButton = ({ playlist }: { playlist: PlaylistRef }) => {
+interface CopyLinkButtonProps {
+	playlist: PlaylistRef;
+	battle?: BattleKind;
+}
+
+const CopyLinkButton = ({ playlist, battle }: CopyLinkButtonProps) => {
 	const [status, setStatus] = useState<keyof typeof LABELS>("idle");
 
 	useEffect(() => {
@@ -22,7 +28,7 @@ const CopyLinkButton = ({ playlist }: { playlist: PlaylistRef }) => {
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(
-				gameLink(playlist, window.location.origin),
+				gameLink(playlist, window.location.origin, battle),
 			);
 			setStatus("copied");
 		} catch {

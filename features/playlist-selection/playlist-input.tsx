@@ -5,13 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import Loader from "@/components/ui/Loader";
-import {
-	type PlaylistRef,
-	playlistPath,
-	SOURCE_LABELS,
-} from "@/lib/music-source";
+import { gamePath, type PlaylistRef, SOURCE_LABELS } from "@/lib/music-source";
 import { addToHistory } from "@/lib/playlist-history";
 import { isDeezerShareLink, parsePlaylistLink } from "@/lib/playlist-link";
+import { battleKindAtom } from "@/state/game-mode";
 import { errorsAtom } from "@/state/music-quizz";
 import { musicSourceAtom } from "@/state/music-source";
 import ErrorMessages from "./errors-message";
@@ -30,6 +27,7 @@ async function openShareLink(link: string): Promise<PlaylistRef | null> {
 
 const PlaylistInput = () => {
 	const source = useAtomValue(musicSourceAtom);
+	const battle = useAtomValue(battleKindAtom);
 	const setErrors = useSetAtom(errorsAtom);
 
 	const [playlistUrl, setPlaylistUrl] = useState("");
@@ -60,7 +58,7 @@ const PlaylistInput = () => {
 			...playlist,
 			name: playlistName.trim() || "Custom Playlist",
 		});
-		router.push(playlistPath(playlist));
+		router.push(gamePath(playlist, battle));
 	};
 
 	return (

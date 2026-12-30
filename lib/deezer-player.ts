@@ -20,6 +20,7 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 	let songs = new Map<string, DeezerSong>();
 	const names = new Map<string, Promise<SongName>>();
 	let fetchedAt = 0;
+	let wanted = "";
 
 	const fetchSongs = async () => {
 		const response = await fetch(`/api/deezer/playlists/${currentPlaylist}`);
@@ -33,6 +34,11 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 		fetchedAt = Date.now();
 	};
 
+	const readName = (songId: string) => {
+		const song = songs.get(songId);
+		return song ? nameFrom(song.artist, song.title) : null;
+	};
+
 	return {
 		async loadPlaylist(playlistId) {
 			currentPlaylist = playlistId;
@@ -40,24 +46,30 @@ export async function createDeezerPlayer(): Promise<SongPlayer> {
 			return [...songs.keys()];
 		},
 
-		async getName(songId) {
-			const song = songs.get(songId);
-			if (!song) return null;
+		readName: async (songId) => readName(songId),
 
-			const name =
-				names.get(songId) ?? clearName(nameFrom(song.artist, song.title));
+		async getName(songId) {
+			const read = readName(songId);
+			if (!read) return null;
+
+			const name = names.get(songId) ?? clearName(read);
 			names.set(songId, name);
 			return name;
 		},
 
+		// Those without a preview never get here
+		canPlay: async (songId) => songs.has(songId),
+
 		async play(songId) {
+			wanted = songId;
 			if (Date.now() - fetchedAt > REFRESH_AFTER) {
 				// If it fails the old links may still have a few minutes left
 				await fetchSongs().catch(() => {});
 			}
 
 			const song = songs.get(songId);
-			if (!song) throw new PlaybackError("refused");
+			// Another one may have been asked while the links were renewed
+			if (!song || wanted !== songId) throw new PlaybackError("refused");
 
 			audio.src = song.preview;
 

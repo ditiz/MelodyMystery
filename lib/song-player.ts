@@ -18,10 +18,17 @@ export class PlaybackError extends Error {
 export interface SongPlayer {
 	/** Ids of the songs that can be asked. Rejects with a message to display. */
 	loadPlaylist: (playlistId: string) => Promise<string[]>;
-	/** Null when the name is unknown, which keeps the song out of the game. */
+	/** What the source says, right away: the artist may be missing. */
+	readName: (songId: string) => Promise<SongName | null>;
+	/**
+	 * The name to display, completed by Apple if needed. Only for songs about to
+	 * be seen. Null when it is unknown, which keeps the song out of the game.
+	 */
 	getName: (songId: string) => Promise<SongName | null>;
 	/** Resolves once the song is audible, rejects with a PlaybackError. */
 	play: (songId: string) => Promise<void>;
+	/** Tries a song without a sound. Does not disturb the one that plays. */
+	canPlay: (songId: string) => Promise<boolean>;
 	/** From 0 to 100. */
 	setVolume: (volume: number) => void;
 	destroy: () => void;
