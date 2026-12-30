@@ -1,3 +1,5 @@
+import youtubeHits from "@/data/youtube-hits.json";
+import { pickHits } from "./hits";
 import { createPending } from "./pending";
 import { hasEnoughLeft, pickStart } from "./quizz";
 import {
@@ -20,6 +22,9 @@ declare global {
 		onYouTubeIframeAPIReady?: () => void;
 	}
 }
+
+/** Most viewed videos of the presets made for one artist. */
+const HITS: Record<string, string[] | undefined> = youtubeHits;
 
 let api: Promise<typeof YT> | undefined;
 
@@ -135,13 +140,13 @@ export async function createYoutubePlayer(
 	});
 
 	return {
-		loadPlaylist(playlistId) {
+		async loadPlaylist(playlistId, nbHits) {
 			playlist = createPending<string[]>(
 				PLAYLIST_TIMEOUT,
 				() => new Error("Playlist not found or private"),
 			);
 			player.cuePlaylist({ listType: "playlist", list: playlistId });
-			return playlist.promise;
+			return pickHits(await playlist.promise, HITS[playlistId], nbHits);
 		},
 		play(videoId) {
 			failSong("refused");

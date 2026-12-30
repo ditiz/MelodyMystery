@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import artists from "@/data/playlist-artists.json";
+import youtubeHits from "@/data/youtube-hits.json";
+import { BATTLE_HITS, MIN_HITS } from "./hits";
 import { splitName } from "./lettering";
 import { parsePlaylistLink } from "./playlist-link";
 import { PLAYLIST_PRESETS, presetsFor } from "./playlist-presets";
@@ -66,4 +68,18 @@ test("Deezer artist presets say who the artist is", () => {
 
 	const others = PLAYLIST_PRESETS.deezer.filter((preset) => !isForOne(preset));
 	for (const preset of others) expect(preset).not.toHaveProperty("artistId");
+});
+
+// When this fails: python3 scripts/youtube-hits.py
+test("YouTube artist presets have their most viewed videos written down", () => {
+	const ids = PLAYLIST_PRESETS.youtube
+		.filter(({ styles }) => styles.includes("artists"))
+		.map(({ id }) => id);
+	expect(Object.keys(youtubeHits).toSorted()).toEqual(ids.toSorted());
+
+	for (const hits of Object.values(youtubeHits)) {
+		expect(hits.length).toBeGreaterThanOrEqual(MIN_HITS);
+		expect(hits.length).toBeLessThanOrEqual(BATTLE_HITS);
+		expect(new Set(hits).size).toBe(hits.length);
+	}
 });

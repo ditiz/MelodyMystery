@@ -12,3 +12,17 @@ export function readNbHits(text: string | null) {
 		? nbHits
 		: BATTLE_HITS;
 }
+
+/**
+ * The hits of a playlist, most popular first. Songs come and go: only those
+ * that are still in the playlist count.
+ */
+export function pickHits(
+	songIds: string[],
+	hits: readonly string[] | undefined,
+	nbHits: number,
+) {
+	const playlist = new Set(songIds);
+	const found = hits?.filter((id) => playlist.has(id)) ?? [];
+	return found.length >= MIN_HITS ? found.slice(0, nbHits) : songIds;
+}
